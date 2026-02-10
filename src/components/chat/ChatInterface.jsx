@@ -95,15 +95,40 @@ export default function ChatInterface({ conversationId, onConversationCreate }) 
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
         {messages.length === 0 && !isLoading && (
-          <div className="text-center py-12">
+          <div className="text-center py-12 max-w-2xl mx-auto">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 mb-4">
               <div className="w-4 h-4 rounded-full bg-emerald-600" />
             </div>
             <h3 className="text-xl font-semibold text-slate-900 mb-2">Welcome to TaxSense</h3>
-            <p className="text-slate-600 max-w-md mx-auto">
+            <p className="text-slate-600 mb-6">
               Your independent AI tax intelligence assistant for Nigerian tax laws. 
               Ask me anything about tax compliance, obligations, or recent reforms.
             </p>
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-6 text-left">
+              <p className="text-sm font-semibold text-slate-700 mb-3">Try asking questions like:</p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-600 mt-0.5">•</span>
+                  <span>"What are the current PAYE tax rates in Nigeria?"</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-600 mt-0.5">•</span>
+                  <span>"Do I need to file taxes if I have side income from freelancing?"</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-600 mt-0.5">•</span>
+                  <span>"What are my VAT obligations as a small business owner?"</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-600 mt-0.5">•</span>
+                  <span>"How do I register for TIN?"</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-emerald-600 mt-0.5">•</span>
+                  <span>"What tax reforms were introduced in 2024?"</span>
+                </li>
+              </ul>
+            </div>
           </div>
         )}
         
