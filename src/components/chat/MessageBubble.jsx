@@ -77,7 +77,7 @@ export default function MessageBubble({ message }) {
               <p className="text-sm leading-relaxed">{message.content}</p>
             ) : (
               <ReactMarkdown 
-                className="text-sm prose prose-sm prose-slate max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0"
+                className="text-sm prose prose-sm prose-slate max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 prose-table:border-collapse prose-table:w-full prose-thead:bg-slate-100 prose-th:border prose-th:border-slate-300 prose-th:px-4 prose-th:py-3 prose-th:font-bold prose-th:text-left prose-td:border prose-td:border-slate-300 prose-td:px-4 prose-td:py-3 prose-tr:border-slate-200"
                 components={{
                   code: ({ inline, className, children, ...props }) => {
                     const match = /language-(\w+)/.exec(className || '');
