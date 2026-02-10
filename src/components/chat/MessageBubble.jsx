@@ -120,28 +120,30 @@ export default function MessageBubble({ message }) {
                     </blockquote>
                   ),
                   table: ({ children }) => (
-                    <div className="overflow-x-auto my-3">
-                      <table className="min-w-full divide-y divide-slate-200 border border-slate-200 rounded-lg">
+                    <div className="overflow-x-auto my-4 -mx-4 px-4">
+                      <table className="min-w-full border-collapse border border-slate-300 rounded-md shadow-sm">
                         {children}
                       </table>
                     </div>
                   ),
                   thead: ({ children }) => (
-                    <thead className="bg-slate-50">{children}</thead>
+                    <thead className="bg-slate-100">{children}</thead>
                   ),
                   tbody: ({ children }) => (
-                    <tbody className="divide-y divide-slate-200 bg-white">{children}</tbody>
+                    <tbody className="bg-white">{children}</tbody>
                   ),
                   tr: ({ children }) => (
-                    <tr className="hover:bg-slate-50">{children}</tr>
+                    <tr className="border-b border-slate-200 last:border-b-0 hover:bg-slate-50">{children}</tr>
                   ),
                   th: ({ children }) => (
-                    <th className="px-4 py-2 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                    <th className="border border-slate-300 px-4 py-3 text-left text-xs font-bold text-slate-800 bg-slate-100">
                       {children}
                     </th>
                   ),
                   td: ({ children }) => (
-                    <td className="px-4 py-2 text-sm text-slate-900">{children}</td>
+                    <td className="border border-slate-300 px-4 py-3 text-sm text-slate-900">
+                      {children}
+                    </td>
                   ),
                 }}
               >
