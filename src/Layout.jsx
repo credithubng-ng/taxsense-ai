@@ -1,0 +1,76 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from './utils';
+import { MessageSquare, LayoutDashboard, Shield } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+
+export default function Layout({ children, currentPageName }) {
+  const [user, setUser] = React.useState(null);
+
+  React.useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => setUser(null));
+  }, []);
+
+  const isAdmin = user?.role === 'admin';
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+      <nav className="bg-white border-b border-slate-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16">
+            <div className="flex items-center gap-8">
+              <Link to={createPageUrl('Home')} className="flex items-center gap-2">
+                <Shield className="w-8 h-8 text-emerald-600" />
+                <span className="text-xl font-bold text-slate-900">TaxSense</span>
+              </Link>
+              <div className="hidden md:flex items-center gap-6">
+                <Link
+                  to={createPageUrl('Home')}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                    currentPageName === 'Home'
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  <span className="font-medium">Chat</span>
+                </Link>
+                {isAdmin && (
+                  <Link
+                    to={createPageUrl('AdminDashboard')}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                      currentPageName === 'AdminDashboard'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    <span className="font-medium">Admin Dashboard</span>
+                  </Link>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              {user && (
+                <div className="flex items-center gap-3">
+                  <div className="text-right hidden sm:block">
+                    <p className="text-sm font-medium text-slate-900">{user.full_name}</p>
+                    <p className="text-xs text-slate-500">{user.email}</p>
+                  </div>
+                  {isAdmin && (
+                    <span className="px-2 py-1 text-xs font-semibold text-emerald-700 bg-emerald-100 rounded-full">
+                      Admin
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </nav>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {children}
+      </main>
+    </div>
+  );
+}

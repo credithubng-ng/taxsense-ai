@@ -1,0 +1,231 @@
+import React, { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery } from '@tanstack/react-query';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { AlertCircle, MessageSquare, Calendar, User } from 'lucide-react';
+import { toast } from 'sonner';
+
+export default function AdminDashboard() {
+  const [user, setUser] = useState(null);
+  const [selectedConversation, setSelectedConversation] = useState(null);
+  const [adminNotes, setAdminNotes] = useState('');
+
+  useEffect(() => {
+    loadUser();
+  }, []);
+
+  const loadUser = async () => {
+    try {
+      const currentUser = await base44.auth.me();
+      if (currentUser.role !== 'admin') {
+        window.location.href = '/';
+        return;
+      }
+      setUser(currentUser);
+    } catch (error) {
+      console.error('Failed to load user:', error);
+    }
+  };
+
+  const { data: flaggedConversations, isLoading, refetch } = useQuery({
+    queryKey: ['flaggedConversations'],
+    queryFn: () => base44.entities.Conversation.filter({ is_flagged: true }, '-created_date'),
+    enabled: !!user,
+    initialData: []
+  });
+
+  const handleReview = async (convId) => {
+    try {
+      await base44.entities.Conversation.update(convId, {
+        admin_notes: adminNotes,
+        reviewed_by: user.email,
+        reviewed_at: new Date().toISOString()
+      });
+      toast.success('Review saved successfully');
+      setAdminNotes('');
+      refetch();
+    } catch (error) {
+      toast.error('Failed to save review');
+      console.error(error);
+    }
+  };
+
+  const riskColors = {
+    side_income: 'bg-yellow-100 text-yellow-800',
+    freelancing: 'bg-blue-100 text-blue-800',
+    crypto: 'bg-purple-100 text-purple-800',
+    rental_income: 'bg-green-100 text-green-800',
+    online_sales: 'bg-pink-100 text-pink-800',
+    cash_heavy: 'bg-red-100 text-red-800',
+    missed_filings: 'bg-orange-100 text-orange-800',
+    employing_staff: 'bg-indigo-100 text-indigo-800'
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900">Admin Dashboard</h1>
+          <p className="text-slate-600 mt-1">Review flagged conversations and risk signals</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <AlertCircle className="w-5 h-5 text-amber-500" />
+          <span className="text-sm font-medium text-slate-700">
+            {flaggedConversations.length} Flagged Cases
+          </span>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="text-center py-12">
+          <p className="text-slate-500">Loading flagged conversations...</p>
+        </div>
+      ) : flaggedConversations.length === 0 ? (
+        <Card>
+          <CardContent className="text-center py-12">
+            <AlertCircle className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">No Flagged Cases</h3>
+            <p className="text-slate-600">All conversations are clear. Check back later.</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-12 gap-6">
+          <div className="col-span-12 lg:col-span-5 space-y-4">
+            {flaggedConversations.map((conv) => (
+              <Card
+                key={conv.id}
+                className={`cursor-pointer transition-all ${
+                  selectedConversation?.id === conv.id
+                    ? 'ring-2 ring-emerald-500 shadow-lg'
+                    : 'hover:shadow-md'
+                }`}
+                onClick={() => {
+                  setSelectedConversation(conv);
+                  setAdminNotes(conv.admin_notes || '');
+                }}
+              >
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-2">
+                      <MessageSquare className="w-5 h-5 text-slate-500" />
+                      <CardTitle className="text-base">
+                        Conversation #{conv.id.slice(0, 8)}
+                      </CardTitle>
+                    </div>
+                    {conv.reviewed_by && (
+                      <Badge variant="secondary" className="bg-green-100 text-green-800">
+                        Reviewed
+                      </Badge>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                      <Calendar className="w-4 h-4" />
+                      {new Date(conv.created_date).toLocaleString()}
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-slate-600">
+                      <User className="w-4 h-4" />
+                      {conv.created_by}
+                    </div>
+                    {conv.user_classification && conv.user_classification !== 'unclassified' && (
+                      <Badge variant="outline" className="text-xs">
+                        {conv.user_classification.replace(/_/g, ' ')}
+                      </Badge>
+                    )}
+                    {conv.risk_signals && conv.risk_signals.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {conv.risk_signals.map((signal, idx) => (
+                          <Badge
+                            key={idx}
+                            className={`text-xs ${riskColors[signal] || 'bg-gray-100 text-gray-800'}`}
+                          >
+                            {signal.replace(/_/g, ' ')}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <div className="col-span-12 lg:col-span-7">
+            {selectedConversation ? (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Review Case</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="bg-slate-50 rounded-lg p-4 space-y-3">
+                    <div>
+                      <p className="text-sm font-medium text-slate-700">User Classification</p>
+                      <p className="text-sm text-slate-900">
+                        {selectedConversation.user_classification?.replace(/_/g, ' ') || 'Not classified'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-slate-700">Risk Signals Detected</p>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {selectedConversation.risk_signals?.length > 0 ? (
+                          selectedConversation.risk_signals.map((signal, idx) => (
+                            <Badge key={idx} className={riskColors[signal] || 'bg-gray-100 text-gray-800'}>
+                              {signal.replace(/_/g, ' ')}
+                            </Badge>
+                          ))
+                        ) : (
+                          <span className="text-sm text-slate-500">No risk signals detected</span>
+                        )}
+                      </div>
+                    </div>
+                    {selectedConversation.reviewed_by && (
+                      <div>
+                        <p className="text-sm font-medium text-slate-700">Previously Reviewed By</p>
+                        <p className="text-sm text-slate-900">{selectedConversation.reviewed_by}</p>
+                        <p className="text-xs text-slate-500">
+                          {new Date(selectedConversation.reviewed_at).toLocaleString()}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium text-slate-700 mb-2 block">
+                      Admin Notes
+                    </label>
+                    <Textarea
+                      value={adminNotes}
+                      onChange={(e) => setAdminNotes(e.target.value)}
+                      placeholder="Add your review notes here..."
+                      rows={6}
+                      className="resize-none"
+                    />
+                  </div>
+
+                  <Button
+                    onClick={() => handleReview(selectedConversation.id)}
+                    className="w-full bg-emerald-600 hover:bg-emerald-700"
+                  >
+                    Save Review
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <CardContent className="text-center py-12">
+                  <MessageSquare className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                  <p className="text-slate-600">Select a conversation to review</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

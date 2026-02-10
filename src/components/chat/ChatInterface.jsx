@@ -1,0 +1,157 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Send, Loader2 } from 'lucide-react';
+import MessageBubble from './MessageBubble';
+
+export default function ChatInterface({ conversationId, onConversationCreate }) {
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [conversation, setConversation] = useState(null);
+  const messagesEndRef = useRef(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  useEffect(() => {
+    if (conversationId) {
+      loadConversation();
+    }
+  }, [conversationId]);
+
+  const loadConversation = async () => {
+    try {
+      const conv = await base44.agents.getConversation(conversationId);
+      setConversation(conv);
+      setMessages(conv.messages || []);
+    } catch (error) {
+      console.error('Failed to load conversation:', error);
+    }
+  };
+
+  const handleSend = async () => {
+    if (!input.trim()) return;
+
+    const userMessage = input.trim();
+    setInput('');
+    setIsLoading(true);
+
+    try {
+      let currentConv = conversation;
+
+      if (!currentConv) {
+        currentConv = await base44.agents.createConversation({
+          agent_name: 'taxsense',
+          metadata: {
+            name: 'Tax Consultation',
+            started_at: new Date().toISOString()
+          }
+        });
+        setConversation(currentConv);
+        if (onConversationCreate) {
+          onConversationCreate(currentConv);
+        }
+      }
+
+      await base44.agents.addMessage(currentConv, {
+        role: 'user',
+        content: userMessage
+      });
+
+    } catch (error) {
+      console.error('Failed to send message:', error);
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!conversationId) return;
+
+    const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
+      setMessages(data.messages || []);
+      setIsLoading(false);
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [conversationId]);
+
+  const handleKeyPress = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {messages.length === 0 && !isLoading && (
+          <div className="text-center py-12">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 mb-4">
+              <div className="w-4 h-4 rounded-full bg-emerald-600" />
+            </div>
+            <h3 className="text-xl font-semibold text-slate-900 mb-2">Welcome to TaxSense</h3>
+            <p className="text-slate-600 max-w-md mx-auto">
+              Your independent AI tax intelligence assistant for Nigerian tax laws. 
+              Ask me anything about tax compliance, obligations, or recent reforms.
+            </p>
+          </div>
+        )}
+        
+        {messages.map((message, idx) => (
+          <MessageBubble key={idx} message={message} />
+        ))}
+        
+        {isLoading && messages.length > 0 && (
+          <div className="flex gap-3 justify-start">
+            <div className="h-8 w-8 rounded-lg bg-emerald-100 flex items-center justify-center">
+              <Loader2 className="h-4 w-4 text-emerald-600 animate-spin" />
+            </div>
+            <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3">
+              <p className="text-sm text-slate-500">Thinking...</p>
+            </div>
+          </div>
+        )}
+        
+        <div ref={messagesEndRef} />
+      </div>
+
+      <div className="border-t border-slate-200 bg-white p-4">
+        <div className="flex gap-3">
+          <Textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyPress={handleKeyPress}
+            placeholder="Ask about Nigerian tax laws, compliance, or your obligations..."
+            className="resize-none"
+            rows={2}
+            disabled={isLoading}
+          />
+          <Button
+            onClick={handleSend}
+            disabled={!input.trim() || isLoading}
+            className="bg-emerald-600 hover:bg-emerald-700"
+          >
+            {isLoading ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <Send className="w-5 h-5" />
+            )}
+          </Button>
+        </div>
+        <p className="text-xs text-slate-500 mt-2">
+          TaxSense provides informational guidance only. Not a replacement for professional tax advice.
+        </p>
+      </div>
+    </div>
+  );
+}
