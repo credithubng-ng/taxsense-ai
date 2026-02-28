@@ -103,52 +103,48 @@ export default function Onboarding() {
         </div>
 
         {/* How It Works */}
-        <div className="bg-white rounded-lg p-8 border border-slate-200 shadow-sm mb-8">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">How It Works</h2>
-          <div className="space-y-4">
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-semibold">1</div>
+        <div className="bg-white rounded-xl p-8 border border-slate-200 shadow-sm">
+          <h2 className="text-3xl font-bold text-slate-900 mb-8">How It Works</h2>
+          <div className="space-y-6">
+            <div className="flex gap-6">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-lg">1</div>
               <div>
-                <h3 className="font-semibold text-slate-900">Start a Conversation</h3>
-                <p className="text-sm text-slate-600">Click "New Conversation" to begin chatting with TaxSense about your tax questions</p>
+                <h3 className="text-lg font-semibold text-slate-900 mb-1">Create Your Account</h3>
+                <p className="text-slate-600">Sign up with your email to access your personal tax assistant and save conversations</p>
               </div>
             </div>
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-semibold">2</div>
+            <div className="flex gap-6">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-lg">2</div>
               <div>
-                <h3 className="font-semibold text-slate-900">Ask Your Questions</h3>
-                <p className="text-sm text-slate-600">Describe your tax situation, income type, or compliance concerns</p>
+                <h3 className="text-lg font-semibold text-slate-900 mb-1">Ask Your Questions</h3>
+                <p className="text-slate-600">Describe your tax situation, upload documents, or ask about compliance requirements</p>
               </div>
             </div>
-            <div className="flex gap-4">
-              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-semibold">3</div>
+            <div className="flex gap-6">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold text-lg">3</div>
               <div>
-                <h3 className="font-semibold text-slate-900">Get Guidance</h3>
-                <p className="text-sm text-slate-600">Receive personalized insights based on your unique tax profile</p>
+                <h3 className="text-lg font-semibold text-slate-900 mb-1">Get Expert Guidance</h3>
+                <p className="text-slate-600">Receive personalized tax advice and access detailed calculators for your needs</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* CTA */}
-        <div className="flex flex-col sm:flex-row gap-4">
-          <Link to={createPageUrl('Home')} className="flex-1">
-            <Button className="w-full bg-emerald-600 hover:bg-emerald-700 h-12 text-base gap-2">
-              Start Chatting
-              <ArrowRight className="w-4 h-4" />
-            </Button>
-          </Link>
-          <Link to={createPageUrl('TaxCalculators')} className="flex-1">
-            <Button variant="outline" className="w-full h-12 text-base">
-              Try Calculators
-            </Button>
-          </Link>
-        </div>
-
         {/* Footer */}
-        <p className="text-center text-sm text-slate-500 mt-8">
-          TaxSense is powered by AI and based on Nigeria Tax Act 2025 regulations
-        </p>
+        <div className="text-center mt-12">
+          <p className="text-slate-600 mb-6">Ready to master your Nigerian taxes?</p>
+          <Button
+            onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
+            size="lg"
+            className="bg-emerald-600 hover:bg-emerald-700 gap-2"
+          >
+            Create Free Account
+            <ArrowRight className="w-4 h-4" />
+          </Button>
+          <p className="text-sm text-slate-500 mt-6">
+            No credit card required. Join thousands of Nigerian professionals using TaxSense.
+          </p>
+        </div>
       </div>
     </div>
   );
