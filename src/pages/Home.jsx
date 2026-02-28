@@ -38,6 +38,8 @@ export default function Home() {
 
   const [chatKey, setChatKey] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
+  const [renamingId, setRenamingId] = useState(null);
+  const [renameValue, setRenameValue] = useState('');
 
   const handleNewConversation = () => {
     setSelectedConversationId(null);
