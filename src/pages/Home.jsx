@@ -107,6 +107,31 @@ export default function Home() {
     loadConversations();
   };
 
+  if (isAnonymous) {
+    return (
+      <div className="h-[calc(100vh-8rem)]">
+        <div className="grid grid-cols-12 gap-6 h-full">
+          <div className="col-span-12 lg:col-span-3 space-y-4">
+            <Card className="p-4">
+              <Button
+                onClick={() => base44.auth.redirectToLogin(window.location.pathname)}
+                className="w-full bg-emerald-600 hover:bg-emerald-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Sign Up to Save
+              </Button>
+            </Card>
+          </div>
+          <div className="col-span-12 lg:col-span-9">
+            <Card className="h-full flex flex-col">
+              <ChatInterface isAnonymous={true} />
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (isFirstTime) {
     return (
       <div className="h-[calc(100vh-8rem)] flex items-center justify-center">
