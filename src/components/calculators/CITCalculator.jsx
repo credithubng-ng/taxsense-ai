@@ -23,7 +23,7 @@ export default function CITCalculator() {
   const tier = useMemo(() => TIERS.find(tier => t <= tier.max) || TIERS[2], [t]);
 
   const cit = p * tier.rate;
-  const devLevy = p * DEV_LEVY;
+  const devLevy = tier.rate === 0 ? 0 : p * DEV_LEVY; // Small companies exempt from Dev Levy
   const totalTax = cit + devLevy;
   const netProfit = p - totalTax;
   const effective = p > 0 ? (totalTax / p) * 100 : 0;
