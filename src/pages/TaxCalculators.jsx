@@ -75,7 +75,7 @@ export default function TaxCalculators() {
       </div>
 
       {/* Tab Selector */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {CALCULATORS.map(calc => {
           const Icon = calc.icon;
           const isActive = active === calc.id;
