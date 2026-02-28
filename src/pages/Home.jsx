@@ -14,6 +14,7 @@ export default function Home() {
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [user, setUser] = useState(null);
   const [isFirstTime, setIsFirstTime] = useState(false);
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   useEffect(() => {
     loadUser();
@@ -23,7 +24,7 @@ export default function Home() {
     try {
       const currentUser = await base44.auth.me();
       if (!currentUser) {
-        base44.auth.redirectToLogin(window.location.pathname);
+        setIsAnonymous(true);
         return;
       }
       setUser(currentUser);
@@ -40,7 +41,7 @@ export default function Home() {
       }
       loadConversations();
     } catch (error) {
-      base44.auth.redirectToLogin(window.location.pathname);
+      setIsAnonymous(true);
     }
   };
 
