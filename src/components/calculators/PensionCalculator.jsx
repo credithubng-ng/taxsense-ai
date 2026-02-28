@@ -118,11 +118,15 @@ export default function PensionCalculator() {
           <div>
             <p className="text-sm font-semibold text-slate-700 mb-3">Mandatory CPS Contributions (per month)</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {[
+              {(isSelfEmployed ? [
+                { label: "Your CPS Contribution (min. 8%)", value: fmt(selfEmployedMandatory), color: "bg-red-50 border-red-100 text-red-700" },
+                { label: "Employer Contribution", value: "N/A — Self-employed", color: "bg-slate-50 border-slate-200 text-slate-400" },
+                { label: "Total Monthly CPS", value: fmt(totalMandatoryMonthly), color: "bg-emerald-50 border-emerald-100 text-emerald-700" },
+              ] : [
                 { label: "Your Contribution (8%)", value: fmt(employeeContrib), color: "bg-red-50 border-red-100 text-red-700" },
                 { label: "Employer's Contribution (10%)", value: fmt(employerContrib), color: "bg-blue-50 border-blue-100 text-blue-700" },
                 { label: "Total Monthly CPS", value: fmt(totalMandatoryMonthly), color: "bg-emerald-50 border-emerald-100 text-emerald-700" },
-              ].map(({ label, value, color }) => (
+              ]).map(({ label, value, color }) => (
                 <div key={label} className={`rounded-lg border p-3 ${color}`}>
                   <p className="text-xs font-medium opacity-70">{label}</p>
                   <p className="text-base font-bold mt-1">{value}</p>
