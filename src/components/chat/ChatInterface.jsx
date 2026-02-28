@@ -63,6 +63,11 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   const handleSend = async () => {
     if (!input.trim() && attachedFileUrls.length === 0) return;
 
+    // Check anonymous user limit
+    if (isAnonymous && anonymousUsage && !anonymousUsage.can_ask) {
+      return; // Block sending if limit reached
+    }
+
     const userMessage = input.trim();
     const fileUrls = [...attachedFileUrls];
     setInput('');
@@ -100,6 +105,12 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
       }
 
       await base44.agents.addMessage(currentConv, msgPayload);
+
+      // Increment anonymous user count
+      if (isAnonymous && ipAddress) {
+        await base44.functions.invoke('incrementAnonymousUsage', { ip_address: ipAddress });
+        await getIpAndCheckUsage();
+      }
 
     } catch (error) {
       console.error('Failed to send message:', error);
