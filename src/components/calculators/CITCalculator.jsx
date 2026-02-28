@@ -57,7 +57,7 @@ export default function CITCalculator() {
               <div key={tt.label} className={`rounded-lg border p-3 transition-all ${tier.label === tt.label ? 'ring-2 ring-emerald-500 border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white opacity-60'}`}>
                 <p className="text-xs font-semibold text-slate-600">{tt.label}</p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  {tt.max === Infinity ? 'Above ₦100M turnover' : tt.max === 25_000_000 ? 'Up to ₦25M turnover' : '₦25M – ₦100M turnover'}
+                  {tt.max === Infinity ? 'Above ₦50M turnover' : 'Up to ₦50M turnover'}
                 </p>
                 <Badge className={`mt-2 text-xs ${tt.badge}`}>{(tt.rate * 100).toFixed(0)}% CIT</Badge>
               </div>
