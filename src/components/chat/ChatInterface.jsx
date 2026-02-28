@@ -42,6 +42,31 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   const handleSend = async () => {
     if (!input.trim() && attachedFileUrls.length === 0) return;
 
+    // For anonymous users, just add to local messages
+    if (isAnonymous) {
+      const userMessage = input.trim();
+      setInput('');
+      setAttachedFileUrls([]);
+      
+      // Add user message locally
+      setMessages(prev => [...prev, {
+        role: 'user',
+        content: userMessage
+      }]);
+      
+      // Add a simple response
+      setIsLoading(true);
+      setTimeout(() => {
+        setMessages(prev => [...prev, {
+          role: 'assistant',
+          content: 'Thank you for your question! To save your conversation and get personalized advice, please sign up for a free account.'
+        }]);
+        setShowSignupPrompt(true);
+        setIsLoading(false);
+      }, 1000);
+      return;
+    }
+
     const userMessage = input.trim();
     const fileUrls = [...attachedFileUrls];
     setInput('');
