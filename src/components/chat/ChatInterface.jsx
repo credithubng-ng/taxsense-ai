@@ -51,13 +51,14 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   };
 
   const loadConversation = async () => {
-    try {
-      const conv = await base44.agents.getConversation(conversationId);
-      setConversation(conv);
-      setMessages(conv.messages || []);
-    } catch (error) {
-      console.error('Failed to load conversation:', error);
-    }
+   if (isAnonymous) return; // Skip for anonymous users
+   try {
+     const conv = await base44.agents.getConversation(conversationId);
+     setConversation(conv);
+     setMessages(conv.messages || []);
+   } catch (error) {
+     console.error('Failed to load conversation:', error);
+   }
   };
 
   const handleSend = async () => {
