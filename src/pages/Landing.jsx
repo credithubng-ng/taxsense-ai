@@ -2,8 +2,39 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Shield, TrendingDown, Calculator, BookOpen, Zap, Lock, ArrowRight } from 'lucide-react';
+import ChatInterface from '@/components/chat/ChatInterface';
+import { Card } from '@/components/ui/card';
+import { useState } from 'react';
 
 export default function Landing() {
+  const [showChat, setShowChat] = useState(false);
+
+  if (showChat) {
+    return (
+      <div className="h-screen flex flex-col">
+        <nav className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center h-16">
+              <button onClick={() => setShowChat(false)} className="flex items-center gap-2 hover:opacity-70">
+                <Shield className="w-8 h-8 text-emerald-600" />
+                <span className="text-xl font-bold text-slate-900">TaxSense</span>
+              </button>
+              <Link
+                to={createPageUrl('Home')}
+                className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors"
+              >
+                Sign In / Sign Up
+              </Link>
+            </div>
+          </div>
+        </nav>
+        <Card className="flex-1 m-4">
+          <ChatInterface isAnonymous={true} />
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
       {/* Header */}
