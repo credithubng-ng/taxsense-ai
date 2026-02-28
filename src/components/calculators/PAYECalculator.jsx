@@ -128,7 +128,7 @@ export default function PAYECalculator() {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-slate-700 mb-2">Tax Band Breakdown</p>
+            <p className="text-sm font-semibold text-slate-700 mb-2">Tax Band Breakdown {totalDeductions > 0 && <span className="text-xs font-normal text-slate-500">(on taxable income of {fmt(taxableIncome)})</span>}</p>
             <div className="border rounded-lg overflow-hidden">
               <table className="w-full text-sm">
                 <thead className="bg-slate-100 text-slate-700">
