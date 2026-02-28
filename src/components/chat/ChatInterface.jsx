@@ -51,10 +51,15 @@ export default function ChatInterface({ conversationId, onConversationCreate }) 
       let currentConv = conversation;
 
       if (!currentConv) {
+        // Generate a smart name/description from the first message
+        const firstMsg = userMessage || 'Document review';
+        const smartName = firstMsg.length > 40 ? firstMsg.slice(0, 40).trim() + '…' : firstMsg;
+        const smartDesc = firstMsg.length > 40 ? firstMsg.slice(0, 80).trim() + (firstMsg.length > 80 ? '…' : '') : '';
         currentConv = await base44.agents.createConversation({
           agent_name: 'taxsense',
           metadata: {
-            name: 'Tax Consultation',
+            name: smartName,
+            description: smartDesc,
             started_at: new Date().toISOString()
           }
         });
