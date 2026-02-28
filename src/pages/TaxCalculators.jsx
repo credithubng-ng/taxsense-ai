@@ -38,16 +38,6 @@ const CALCULATORS = [
     component: CITCalculator,
   },
   {
-    id: 'pension',
-    label: 'Pension Calculator',
-    icon: PiggyBank,
-    description: 'CPS mandatory + voluntary contributions',
-    color: 'text-orange-600',
-    bg: 'bg-orange-50',
-    border: 'border-orange-200',
-    component: PensionCalculator,
-  },
-  {
     id: 'selfassessment',
     label: 'Self Assessment',
     icon: ClipboardList,
@@ -56,6 +46,16 @@ const CALCULATORS = [
     bg: 'bg-rose-50',
     border: 'border-rose-200',
     component: SelfAssessmentCalculator,
+  },
+  {
+    id: 'pension',
+    label: 'Pension Calculator',
+    icon: PiggyBank,
+    description: 'CPS mandatory + voluntary contributions',
+    color: 'text-orange-600',
+    bg: 'bg-orange-50',
+    border: 'border-orange-200',
+    component: PensionCalculator,
   },
 ];
 
