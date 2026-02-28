@@ -77,7 +77,7 @@ export default function PensionCalculator() {
               className="pl-7"
               placeholder="0.00"
               value={gross}
-              onChange={e => setGross(e.target.value)}
+              onChange={e => setGross(fmtInput(e.target.value))}
             />
           </div>
         </div>
@@ -107,7 +107,7 @@ export default function PensionCalculator() {
             className="pl-7"
             placeholder="0.00"
             value={voluntary}
-            onChange={e => setVoluntary(e.target.value)}
+            onChange={e => setVoluntary(fmtInput(e.target.value))}
           />
         </div>
         <p className="text-xs text-slate-500">Voluntary contributions above the 8% mandatory rate are tax-deductible under NTA 2025.</p>
