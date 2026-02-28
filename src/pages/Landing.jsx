@@ -11,11 +11,11 @@ export default function Landing() {
 
   if (showChat) {
     return (
-      <div className="h-screen flex flex-col">
+      <div className="h-screen flex flex-col bg-gradient-to-br from-slate-50 to-slate-100">
         <nav className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center h-16">
-              <button onClick={() => setShowChat(false)} className="flex items-center gap-2 hover:opacity-70">
+              <button onClick={() => setShowChat(false)} className="flex items-center gap-2 hover:opacity-70 transition-opacity">
                 <Shield className="w-8 h-8 text-emerald-600" />
                 <span className="text-xl font-bold text-slate-900">TaxSense</span>
               </button>
@@ -28,9 +28,11 @@ export default function Landing() {
             </div>
           </div>
         </nav>
-        <Card className="flex-1 m-4">
-          <ChatInterface isAnonymous={true} />
-        </Card>
+        <div className="flex-1 overflow-hidden p-4">
+          <Card className="h-full flex flex-col">
+            <ChatInterface isAnonymous={true} />
+          </Card>
+        </div>
       </div>
     );
   }
