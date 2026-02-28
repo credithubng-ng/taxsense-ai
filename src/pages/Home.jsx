@@ -22,6 +22,10 @@ export default function Home() {
   const loadUser = async () => {
     try {
       const currentUser = await base44.auth.me();
+      if (!currentUser) {
+        base44.auth.redirectToLogin(window.location.pathname);
+        return;
+      }
       setUser(currentUser);
       // Check if this is first time - if user has no conversations
       const convs = await base44.agents.listConversations({
@@ -36,7 +40,7 @@ export default function Home() {
       }
       loadConversations();
     } catch (error) {
-      console.error('Failed to load user:', error);
+      base44.auth.redirectToLogin(window.location.pathname);
     }
   };
 
