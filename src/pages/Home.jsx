@@ -99,6 +99,7 @@ export default function Home() {
         <div className="col-span-12 lg:col-span-9">
           <Card className="h-full flex flex-col">
             <ChatInterface
+              key={chatKey}
               conversationId={selectedConversationId}
               onConversationCreate={handleConversationCreate}
             />
