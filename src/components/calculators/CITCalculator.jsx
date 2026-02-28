@@ -1,0 +1,126 @@
+import React, { useState, useMemo } from 'react';
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Info } from 'lucide-react';
+
+const fmt = (n) => "₦" + Number(n).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const TIERS = [
+  { label: "Small Company", max: 25_000_000, rate: 0, color: "text-emerald-700", badge: "bg-emerald-100 text-emerald-700" },
+  { label: "Medium Company", max: 100_000_000, rate: 0.15, color: "text-orange-700", badge: "bg-orange-100 text-orange-700" },
+  { label: "Large Company", max: Infinity, rate: 0.30, color: "text-red-700", badge: "bg-red-100 text-red-700" },
+];
+
+const DEV_LEVY = 0.04; // Development levy replaces education tax
+
+export default function CITCalculator() {
+  const [turnover, setTurnover] = useState('');
+  const [profit, setProfit] = useState('');
+
+  const t = parseFloat(turnover.replace(/,/g, '')) || 0;
+  const p = parseFloat(profit.replace(/,/g, '')) || 0;
+
+  const tier = useMemo(() => TIERS.find(tier => t <= tier.max) || TIERS[2], [t]);
+
+  const cit = p * tier.rate;
+  const devLevy = p * DEV_LEVY;
+  const totalTax = cit + devLevy;
+  const netProfit = p - totalTax;
+  const effective = p > 0 ? (totalTax / p) * 100 : 0;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label>Annual Turnover</Label>
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₦</span>
+            <Input className="pl-7" placeholder="0.00" value={turnover} onChange={e => setTurnover(e.target.value)} />
+          </div>
+          <p className="text-xs text-slate-500">Used to determine your company size tier</p>
+        </div>
+        <div className="space-y-2">
+          <Label>Assessable Profit</Label>
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₦</span>
+            <Input className="pl-7" placeholder="0.00" value={profit} onChange={e => setProfit(e.target.value)} />
+          </div>
+          <p className="text-xs text-slate-500">Profit after allowable deductions</p>
+        </div>
+      </div>
+
+      {t > 0 && (
+        <div className="rounded-lg border border-slate-200 p-4 space-y-3">
+          <p className="text-sm font-semibold text-slate-700">Company Classification</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            {TIERS.map((tt) => (
+              <div key={tt.label} className={`rounded-lg border p-3 transition-all ${tier.label === tt.label ? 'ring-2 ring-emerald-500 border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white opacity-60'}`}>
+                <p className="text-xs font-semibold text-slate-600">{tt.label}</p>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {tt.max === Infinity ? 'Above ₦100M turnover' : tt.max === 25_000_000 ? 'Up to ₦25M turnover' : '₦25M – ₦100M turnover'}
+                </p>
+                <Badge className={`mt-2 text-xs ${tt.badge}`}>{(tt.rate * 100).toFixed(0)}% CIT</Badge>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {p > 0 && (
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: `CIT @ ${(tier.rate * 100).toFixed(0)}%`, value: fmt(cit), color: "bg-red-50 border-red-100 text-red-700" },
+              { label: "Development Levy @ 4%", value: fmt(devLevy), color: "bg-orange-50 border-orange-100 text-orange-700" },
+              { label: "Total Tax Liability", value: fmt(totalTax), color: "bg-rose-50 border-rose-100 text-rose-700" },
+              { label: "Net Profit After Tax", value: fmt(netProfit), color: "bg-emerald-50 border-emerald-100 text-emerald-700" },
+            ].map(({ label, value, color }) => (
+              <div key={label} className={`rounded-lg border p-3 ${color}`}>
+                <p className="text-xs font-medium opacity-70">{label}</p>
+                <p className="text-base font-bold mt-1">{value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="border rounded-lg overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-100 text-slate-700">
+                <tr>
+                  <th className="px-4 py-2 text-left font-semibold">Tax Component</th>
+                  <th className="px-4 py-2 text-right font-semibold">Rate</th>
+                  <th className="px-4 py-2 text-right font-semibold">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t border-slate-100">
+                  <td className="px-4 py-2 text-slate-700">Companies Income Tax (CIT)</td>
+                  <td className="px-4 py-2 text-right"><Badge variant="outline">{(tier.rate * 100).toFixed(0)}%</Badge></td>
+                  <td className="px-4 py-2 text-right font-medium text-red-600">{fmt(cit)}</td>
+                </tr>
+                <tr className="border-t border-slate-100">
+                  <td className="px-4 py-2 text-slate-700">Development Levy (replaces Education Tax)</td>
+                  <td className="px-4 py-2 text-right"><Badge variant="outline">4%</Badge></td>
+                  <td className="px-4 py-2 text-right font-medium text-orange-600">{fmt(devLevy)}</td>
+                </tr>
+                <tr className="border-t-2 border-slate-300 bg-slate-50 font-bold">
+                  <td className="px-4 py-2" colSpan={2}>Total Tax Liability</td>
+                  <td className="px-4 py-2 text-right text-red-700">{fmt(totalTax)}</td>
+                </tr>
+                <tr className="border-t border-slate-100 bg-emerald-50">
+                  <td className="px-4 py-2 text-emerald-700 font-medium" colSpan={2}>Net Profit After Tax</td>
+                  <td className="px-4 py-2 text-right font-bold text-emerald-700">{fmt(netProfit)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+
+      <div className="flex gap-2 bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700">
+        <Info className="w-4 h-4 shrink-0 mt-0.5" />
+        <p>Based on the <strong>Nigeria Tax Act 2025</strong>. Small companies (turnover ≤ ₦25M) pay 0% CIT. Medium (≤ ₦100M) pay 15%. Large companies pay 30%. Development Levy of 4% replaces the old Education Tax.</p>
+      </div>
+    </div>
+  );
+}
