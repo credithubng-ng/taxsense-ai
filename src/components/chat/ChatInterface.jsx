@@ -120,9 +120,9 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   };
 
   useEffect(() => {
-    if (!conversationId || isAnonymous) return;
+    if (!conversation) return;
 
-    const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
+    const unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
       setMessages(data.messages || []);
       setIsLoading(false);
     });
@@ -130,7 +130,7 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
     return () => {
       unsubscribe();
     };
-  }, [conversationId, isAnonymous]);
+  }, [conversation]);
 
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
