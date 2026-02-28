@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Shield, TrendingDown, Calculator, BookOpen, Zap, Lock, ArrowRight } from 'lucide-react';
+import { Shield, TrendingDown, Calculator, BookOpen, Zap, Lock, ArrowRight, ExternalLink } from 'lucide-react';
 
 export default function Landing() {
   return (
@@ -10,9 +10,33 @@ export default function Landing() {
       <nav className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-2">
-              <Shield className="w-8 h-8 text-emerald-600" />
-              <span className="text-xl font-bold text-slate-900">TaxSense</span>
+            <div className="flex items-center gap-8">
+              <div className="flex items-center gap-2">
+                <Shield className="w-8 h-8 text-emerald-600" />
+                <span className="text-xl font-bold text-slate-900">TaxSense</span>
+              </div>
+              <div className="hidden md:flex items-center gap-6">
+                <Link
+                  to={createPageUrl('Home')}
+                  className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors"
+                >
+                  Chat
+                </Link>
+                <Link
+                  to={createPageUrl('TaxCalculators')}
+                  className="text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors"
+                >
+                  Calculators
+                </Link>
+                <a
+                  href="https://taxpromax.firs.gov.ng"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 text-slate-600 hover:text-slate-900 font-medium text-sm transition-colors"
+                >
+                  File Taxes <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
             </div>
             <Link
               to={createPageUrl('Home')}
