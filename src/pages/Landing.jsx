@@ -202,12 +202,7 @@ export default function Landing() {
           <p className="text-lg text-slate-700 mb-8 max-w-2xl mx-auto">
             Join thousands of Nigerians who are optimizing their taxes with TaxSense. Start free today.
           </p>
-          <Link
-            to={createPageUrl('Home')}
-            className="inline-flex items-center gap-2 px-8 py-4 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors shadow-lg"
-          >
-            Start Free Chat <ArrowRight className="w-5 h-5" />
-          </Link>
+
         </div>
       </div>
 
