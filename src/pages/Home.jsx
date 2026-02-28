@@ -65,8 +65,25 @@ export default function Home() {
 
           <Card className="p-4 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 16rem)' }}>
             <h3 className="text-sm font-semibold text-slate-700 mb-3">Recent Conversations</h3>
+            <div className="relative mb-3">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+              <Input
+                placeholder="Search conversations..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="pl-8 h-8 text-xs"
+              />
+            </div>
             <div className="space-y-2">
-              {conversations.map((conv) => (
+              {conversations
+                .filter(conv => {
+                  if (!searchQuery.trim()) return true;
+                  const q = searchQuery.toLowerCase();
+                  const name = (conv.metadata?.name || '').toLowerCase();
+                  const desc = (conv.metadata?.description || '').toLowerCase();
+                  return name.includes(q) || desc.includes(q);
+                })
+                .map((conv) => (
                 <button
                   key={conv.id}
                   onClick={() => setSelectedConversationId(conv.id)}
@@ -77,12 +94,17 @@ export default function Home() {
                   }`}
                 >
                   <div className="flex items-start gap-2">
-                    <MessageSquare className="w-4 h-4 text-slate-400 mt-0.5" />
+                    <MessageSquare className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-slate-900 truncate">
                         {conv.metadata?.name || 'Tax Consultation'}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      {conv.metadata?.description && (
+                        <p className="text-xs text-slate-500 truncate mt-0.5">
+                          {conv.metadata.description}
+                        </p>
+                      )}
+                      <p className="text-xs text-slate-400 mt-0.5">
                         {new Date(conv.created_date).toLocaleDateString()}
                       </p>
                     </div>
@@ -93,6 +115,12 @@ export default function Home() {
                 <p className="text-sm text-slate-500 text-center py-4">
                   No conversations yet
                 </p>
+              )}
+              {conversations.length > 0 && searchQuery && conversations.filter(conv => {
+                const q = searchQuery.toLowerCase();
+                return (conv.metadata?.name || '').toLowerCase().includes(q) || (conv.metadata?.description || '').toLowerCase().includes(q);
+              }).length === 0 && (
+                <p className="text-sm text-slate-500 text-center py-4">No results found</p>
               )}
             </div>
           </Card>
