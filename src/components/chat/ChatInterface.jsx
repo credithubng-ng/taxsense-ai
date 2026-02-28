@@ -138,11 +138,14 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
     }
   };
 
-  const canSend = (input.trim() || attachedFileUrls.length > 0) && !isLoading;
+  const canSend = (input.trim() || attachedFileUrls.length > 0) && !isLoading && (!isAnonymous || (anonymousUsage?.can_ask));
 
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        {isAnonymous && anonymousUsage && (
+          <AnonymousSignUpPrompt remaining={anonymousUsage.remaining} />
+        )}
         {messages.length === 0 && !isLoading && (
           <div className="text-center py-12 max-w-2xl mx-auto">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 mb-4">
