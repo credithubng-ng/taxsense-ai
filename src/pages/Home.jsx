@@ -4,7 +4,7 @@ import ChatInterface from '../components/chat/ChatInterface';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Plus, MessageSquare, Search } from 'lucide-react';
+import { Plus, MessageSquare, Search, Trash2, Pencil, Check, X } from 'lucide-react';
 
 export default function Home() {
   const [conversations, setConversations] = useState([]);
