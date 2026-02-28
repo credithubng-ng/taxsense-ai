@@ -193,16 +193,18 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
       </div>
 
       <div className="border-t border-slate-200 bg-white p-4 space-y-2">
-        <DocumentUploader
-          onDocumentsReady={setAttachedFileUrls}
-          disabled={isLoading}
-        />
+        {!isAnonymous && (
+          <DocumentUploader
+            onDocumentsReady={setAttachedFileUrls}
+            disabled={isLoading}
+          />
+        )}
         <div className="flex gap-3">
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder="Ask about Nigerian tax laws, or attach a payslip, invoice, or financial document..."
+            placeholder={isAnonymous ? "Ask about Nigerian tax laws..." : "Ask about Nigerian tax laws, or attach a payslip, invoice, or financial document..."}
             className="resize-none"
             rows={2}
             disabled={isLoading}
@@ -219,9 +221,11 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
             )}
           </Button>
         </div>
-        <p className="text-xs text-slate-500">
-          TaxSense provides informational guidance only. Supports PDF, images (PNG/JPG), CSV up to 10MB.
-        </p>
+        {!isAnonymous && (
+          <p className="text-xs text-slate-500">
+            TaxSense provides informational guidance only. Supports PDF, images (PNG/JPG), CSV up to 10MB.
+          </p>
+        )}
       </div>
     </div>
   );
