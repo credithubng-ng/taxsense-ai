@@ -101,12 +101,20 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
     const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
       setMessages(data.messages || []);
       setIsLoading(false);
+      
+      // Show signup prompt after 2 assistant responses for anonymous users
+      if (isAnonymous) {
+        const assistantMsgCount = (data.messages || []).filter(m => m.role === 'assistant').length;
+        if (assistantMsgCount >= 2) {
+          setShowSignupPrompt(true);
+        }
+      }
     });
 
     return () => {
       unsubscribe();
     };
-  }, [conversationId]);
+  }, [conversationId, isAnonymous]);
 
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
