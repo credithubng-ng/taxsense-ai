@@ -191,11 +191,11 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
             placeholder={isAnonymous ? "Ask about Nigerian tax laws..." : "Ask about Nigerian tax laws, or attach a payslip, invoice, or financial document..."}
             className="resize-none"
             rows={2}
-            disabled={isLoading}
+            disabled={isLoading || showSignupPrompt}
           />
           <Button
             onClick={handleSend}
-            disabled={!canSend}
+            disabled={!canSend || showSignupPrompt}
             className="bg-emerald-600 hover:bg-emerald-700"
           >
             {isLoading ? (
@@ -205,6 +205,19 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
             )}
           </Button>
         </div>
+        {showSignupPrompt && isAnonymous && (
+          <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-sm text-slate-700">
+            <p className="font-medium mb-2">Save your conversation</p>
+            <p className="mb-3">Sign up to save this conversation and access your chat history anytime.</p>
+            <Button
+              onClick={() => base44.auth.redirectToLogin(window.location.pathname)}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 h-9"
+              size="sm"
+            >
+              Sign Up Free
+            </Button>
+          </div>
+        )}
         {!isAnonymous && (
           <p className="text-xs text-slate-500">
             TaxSense provides informational guidance only. Supports PDF, images (PNG/JPG), CSV up to 10MB.
