@@ -116,11 +116,41 @@ export default function MessageBubble({ message }) {
                   h1: ({ children }) => <h1 className="text-lg font-semibold my-3">{children}</h1>,
                   h2: ({ children }) => <h2 className="text-base font-semibold my-2">{children}</h2>,
                   h3: ({ children }) => <h3 className="text-sm font-semibold my-2">{children}</h3>,
-                  blockquote: ({ children }) => (
-                    <blockquote className="border-l-2 border-emerald-300 pl-3 my-2 text-slate-600">
-                      {children}
-                    </blockquote>
-                  ),
+                  blockquote: ({ children }) => {
+                    // Detect calculator referral pattern: "💡 **Try it yourself:**..."
+                    const text = typeof children === 'string' ? children : 
+                      React.Children.toArray(children).map(c => typeof c === 'string' ? c : c?.props?.children || '').join('');
+                    const calcMap = {
+                      'PAYE Calculator': 'TaxCalculators',
+                      'Self-Assessment Calculator': 'TaxCalculators',
+                      'CIT Calculator': 'TaxCalculators',
+                      'VAT Calculator': 'TaxCalculators',
+                      'Pension Calculator': 'TaxCalculators',
+                    };
+                    const matchedCalc = Object.keys(calcMap).find(name => text.includes(name));
+                    if (matchedCalc) {
+                      return (
+                        <Link
+                          to={createPageUrl('TaxCalculators')}
+                          className="flex items-center gap-3 mt-3 p-3 bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition-colors no-underline group"
+                        >
+                          <div className="h-8 w-8 rounded-lg bg-emerald-600 flex items-center justify-center flex-shrink-0">
+                            <Calculator className="h-4 w-4 text-white" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-semibold text-emerald-800">Try it yourself</p>
+                            <p className="text-xs text-emerald-700">Open the <strong>{matchedCalc}</strong> →</p>
+                          </div>
+                          <ArrowRight className="h-4 w-4 text-emerald-600 group-hover:translate-x-0.5 transition-transform" />
+                        </Link>
+                      );
+                    }
+                    return (
+                      <blockquote className="border-l-2 border-emerald-300 pl-3 my-2 text-slate-600">
+                        {children}
+                      </blockquote>
+                    );
+                  },
                   table: ({ children }) => (
                     <div className="overflow-x-auto my-4 -mx-4 px-4">
                       <table className="min-w-full border-collapse border border-slate-300 rounded-md shadow-sm">
