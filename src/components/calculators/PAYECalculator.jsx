@@ -32,16 +32,27 @@ function calcPAYE(annual) {
 export default function PAYECalculator() {
   const [gross, setGross] = useState('');
   const [frequency, setFrequency] = useState('annual');
+  const [pension, setPension] = useState('');
+  const [nhis, setNhis] = useState('');
+  const [nhf, setNhf] = useState('');
 
   const annual = useMemo(() => {
     const val = parseFloat(gross.replace(/,/g, '')) || 0;
     return frequency === 'monthly' ? val * 12 : val;
   }, [gross, frequency]);
 
-  const { tax, breakdown } = useMemo(() => calcPAYE(annual), [annual]);
+  const totalDeductions = useMemo(() => {
+    const p = parseFloat(pension.replace(/,/g, '')) || 0;
+    const n = parseFloat(nhis.replace(/,/g, '')) || 0;
+    const h = parseFloat(nhf.replace(/,/g, '')) || 0;
+    return p + n + h;
+  }, [pension, nhis, nhf]);
+
+  const taxableIncome = Math.max(0, annual - totalDeductions);
+  const { tax, breakdown } = useMemo(() => calcPAYE(taxableIncome), [taxableIncome]);
   const monthly = tax / 12;
   const effective = annual > 0 ? (tax / annual) * 100 : 0;
-  const netAnnual = annual - tax;
+  const netAnnual = annual - tax - totalDeductions;
 
   return (
     <div className="space-y-6">
@@ -74,6 +85,30 @@ export default function PAYECalculator() {
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Allowable Deductions */}
+      <div>
+        <p className="text-sm font-semibold text-slate-700 mb-1">Allowable Deductions <span className="font-normal text-slate-400">(annual, optional)</span></p>
+        <p className="text-xs text-slate-500 mb-3">These reduce your taxable income under NTA 2025.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[
+            { label: "Pension (CPS / VAC)", value: pension, set: setPension },
+            { label: "NHIS Contributions", value: nhis, set: setNhis },
+            { label: "NHF Contributions", value: nhf, set: setNhf },
+          ].map(({ label, value, set }) => (
+            <div key={label} className="space-y-1">
+              <Label className="text-xs">{label}</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9" placeholder="0.00" value={value} onChange={e => set(e.target.value)} />
+              </div>
+            </div>
+          ))}
+        </div>
+        {totalDeductions > 0 && (
+          <p className="text-xs text-emerald-700 mt-2 font-medium">Total deductions: {fmt(totalDeductions)} → Taxable income: {fmt(taxableIncome)}</p>
+        )}
       </div>
 
       {annual > 0 && (
