@@ -80,14 +80,6 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
       }
 
       await base44.agents.addMessage(currentConv, msgPayload);
-      
-      // Show signup prompt after 2 assistant responses for anonymous users
-      if (isAnonymous) {
-        const assistantMsgCount = (currentConv.messages || []).filter(m => m.role === 'assistant').length;
-        if (assistantMsgCount >= 2) {
-          setShowSignupPrompt(true);
-        }
-      }
 
     } catch (error) {
       console.error('Failed to send message:', error);
