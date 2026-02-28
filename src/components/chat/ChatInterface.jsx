@@ -26,10 +26,29 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   }, [messages]);
 
   useEffect(() => {
+    if (isAnonymous) {
+      getIpAndCheckUsage();
+    }
+  }, [isAnonymous]);
+
+  useEffect(() => {
     if (conversationId) {
       loadConversation();
     }
   }, [conversationId]);
+
+  const getIpAndCheckUsage = async () => {
+    try {
+      const res = await fetch('https://api.ipify.org?format=json');
+      const data = await res.json();
+      setIpAddress(data.ip);
+      
+      const usage = await base44.functions.invoke('checkAnonymousUsage', { ip_address: data.ip });
+      setAnonymousUsage(usage.data);
+    } catch (error) {
+      console.error('Failed to check usage:', error);
+    }
+  };
 
   const loadConversation = async () => {
     try {
