@@ -94,6 +94,43 @@ export default function Home() {
     setRenamingId(null);
   };
 
+  const handleSkipOnboarding = () => {
+    if (user) {
+      localStorage.setItem(`onboarded_${user.id}`, 'true');
+    }
+    setIsFirstTime(false);
+    loadConversations();
+  };
+
+  if (isFirstTime) {
+    return (
+      <div className="h-[calc(100vh-8rem)] flex items-center justify-center">
+        <div className="text-center max-w-md">
+          <h2 className="text-2xl font-bold text-slate-900 mb-3">Welcome to TaxSense</h2>
+          <p className="text-slate-600 mb-6">
+            Let's get you started with your first tax consultation
+          </p>
+          <div className="space-y-3">
+            <Button
+              onClick={handleSkipOnboarding}
+              className="w-full bg-emerald-600 hover:bg-emerald-700 h-10"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Start First Conversation
+            </Button>
+            <Button
+              onClick={() => navigate(createPageUrl('Onboarding'))}
+              variant="outline"
+              className="w-full h-10"
+            >
+              Learn More
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="h-[calc(100vh-8rem)]">
       <div className="grid grid-cols-12 gap-6 h-full">
