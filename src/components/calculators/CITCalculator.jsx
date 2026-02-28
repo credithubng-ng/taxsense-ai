@@ -118,7 +118,7 @@ export default function CITCalculator() {
 
       <div className="flex gap-2 bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
-        <p>Based on the <strong>Nigeria Tax Act 2025</strong>. Small companies (turnover ≤ ₦25M) pay 0% CIT. Medium (≤ ₦100M) pay 15%. Large companies pay 30%. Development Levy of 4% replaces the old Education Tax.</p>
+        <p>Based on <strong>Nigeria Tax Act 2025, Section 56</strong>. Small companies (turnover ≤ ₦50M, fixed assets ≤ ₦250M) pay 0% CIT and are exempt from Development Levy. Large companies (above ₦50M) pay 30% CIT + 4% Development Levy. Professional services firms cannot qualify as small companies.</p>
       </div>
     </div>
   );
