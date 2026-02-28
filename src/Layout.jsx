@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from './utils';
-import { MessageSquare, LayoutDashboard, Shield, Calculator, Menu, X, ExternalLink } from 'lucide-react';
+import { MessageSquare, LayoutDashboard, Shield, Calculator, Menu, X, ExternalLink, LogOut } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 export default function Layout({ children, currentPageName }) {
@@ -83,6 +83,13 @@ export default function Layout({ children, currentPageName }) {
                       Admin
                     </span>
                   )}
+                  <button
+                    onClick={() => base44.auth.logout()}
+                    className="p-2 rounded-lg text-slate-600 hover:bg-red-50 hover:text-red-600 transition-colors"
+                    title="Logout"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </button>
                 </div>
               )}
               {/* Hamburger button — mobile only */}
