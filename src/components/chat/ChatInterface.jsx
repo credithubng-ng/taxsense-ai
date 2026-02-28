@@ -5,13 +5,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { Send, Loader2 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
 import DocumentUploader from './DocumentUploader';
+import AnonymousSignUpPrompt from './AnonymousSignUpPrompt';
 
-export default function ChatInterface({ conversationId, onConversationCreate }) {
+export default function ChatInterface({ conversationId, onConversationCreate, isAnonymous = false }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [conversation, setConversation] = useState(null);
   const [attachedFileUrls, setAttachedFileUrls] = useState([]);
+  const [ipAddress, setIpAddress] = useState(null);
+  const [anonymousUsage, setAnonymousUsage] = useState(null);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
