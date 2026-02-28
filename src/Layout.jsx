@@ -47,6 +47,15 @@ export default function Layout({ children, currentPageName }) {
                   <Calculator className="w-4 h-4" />
                   <span className="font-medium">Calculators</span>
                 </Link>
+                <a
+                  href="https://taxpromax.firs.gov.ng"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg transition-colors text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  <span className="font-medium">File Taxes</span>
+                </a>
                 {isAdmin && (
                   <Link
                     to={createPageUrl('AdminDashboard')}
