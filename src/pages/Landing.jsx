@@ -82,8 +82,22 @@ export default function Landing() {
             >
               Learn More
             </a>
+            <div className="flex gap-3 mt-8">
+              <button
+                onClick={() => setShowChat(true)}
+                className="px-6 py-3 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
+              >
+                Try Free Chat
+              </button>
+              <Link
+                to={createPageUrl('Home')}
+                className="px-6 py-3 bg-white border border-slate-300 text-slate-900 font-semibold rounded-lg hover:bg-slate-50 transition-colors"
+              >
+                Sign In
+              </Link>
+            </div>
             <p className="text-sm text-slate-500 mt-6">
-              ✓ AI-powered tax guidance • ✓ Real-time calculators • ✓ Personalized insights
+              ✓ 5 free questions per day • ✓ No signup required • ✓ AI-powered guidance
             </p>
           </div>
 
