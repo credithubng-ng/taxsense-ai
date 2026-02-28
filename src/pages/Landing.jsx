@@ -61,12 +61,20 @@ export default function Landing() {
             <p className="text-xl text-slate-600 mb-8 leading-relaxed">
               Smart tax optimization for Nigerian earners. Get personalized strategies to minimize your tax burden and maximize your take-home earnings.
             </p>
-            <a
-              href="#features"
-              className="inline-flex items-center justify-center px-6 py-3 bg-white border border-slate-300 text-slate-900 font-semibold rounded-lg hover:bg-slate-50 transition-colors w-fit"
-            >
-              Learn More
-            </a>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Link
+                to={createPageUrl('Home')}
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
+              >
+                Start Free Chat <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="#features"
+                className="flex items-center justify-center px-6 py-3 bg-white border border-slate-300 text-slate-900 font-semibold rounded-lg hover:bg-slate-50 transition-colors"
+              >
+                Learn More
+              </a>
+            </div>
             <p className="text-sm text-slate-500 mt-6">
               ✓ AI-powered tax guidance • ✓ Real-time calculators • ✓ Personalized insights
             </p>
@@ -226,12 +234,12 @@ export default function Landing() {
           <p className="text-lg text-slate-700 mb-8 max-w-2xl mx-auto">
             Join thousands of Nigerians who are optimizing their taxes with TaxSense. Start free today.
           </p>
-          <a
-            href="#features"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white border-2 border-emerald-600 text-emerald-600 font-semibold rounded-lg hover:bg-emerald-50 transition-colors"
+          <Link
+            to={createPageUrl('Home')}
+            className="inline-flex items-center gap-2 px-8 py-4 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors shadow-lg"
           >
-            Learn More <ArrowRight className="w-5 h-5" />
-          </a>
+            Start Free Chat <ArrowRight className="w-5 h-5" />
+          </Link>
         </div>
       </div>
 
