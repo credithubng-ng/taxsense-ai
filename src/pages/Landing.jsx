@@ -37,20 +37,12 @@ export default function Landing() {
             <p className="text-xl text-slate-600 mb-8 leading-relaxed">
               Smart tax optimization for Nigerian earners. Get personalized strategies to minimize your tax burden and maximize your take-home earnings.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link
-                to={createPageUrl('Home')}
-                className="flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
-              >
-                Start Free Chat <ArrowRight className="w-4 h-4" />
-              </Link>
-              <a
-                href="#features"
-                className="flex items-center justify-center px-6 py-3 bg-white border border-slate-300 text-slate-900 font-semibold rounded-lg hover:bg-slate-50 transition-colors"
-              >
-                Learn More
-              </a>
-            </div>
+            <a
+              href="#features"
+              className="inline-flex items-center justify-center px-6 py-3 bg-white border border-slate-300 text-slate-900 font-semibold rounded-lg hover:bg-slate-50 transition-colors"
+            >
+              Learn More
+            </a>
             <p className="text-sm text-slate-500 mt-6">
               ✓ AI-powered tax guidance • ✓ Real-time calculators • ✓ Personalized insights
             </p>
