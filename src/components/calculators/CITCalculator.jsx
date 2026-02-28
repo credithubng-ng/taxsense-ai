@@ -7,8 +7,7 @@ import { Info } from 'lucide-react';
 const fmt = (n) => "₦" + Number(n).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const TIERS = [
-  { label: "Small Company", max: 25_000_000, rate: 0, color: "text-emerald-700", badge: "bg-emerald-100 text-emerald-700" },
-  { label: "Medium Company", max: 100_000_000, rate: 0.15, color: "text-orange-700", badge: "bg-orange-100 text-orange-700" },
+  { label: "Small Company", max: 50_000_000, rate: 0, color: "text-emerald-700", badge: "bg-emerald-100 text-emerald-700" },
   { label: "Large Company", max: Infinity, rate: 0.30, color: "text-red-700", badge: "bg-red-100 text-red-700" },
 ];
 
