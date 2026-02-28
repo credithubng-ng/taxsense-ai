@@ -105,6 +105,9 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
         msgPayload.file_urls = fileUrls;
       }
 
+      // Optimistically add user message to UI
+      setMessages(prev => [...prev, msgPayload]);
+
       await base44.agents.addMessage(currentConv, msgPayload);
 
       // Increment anonymous user count
