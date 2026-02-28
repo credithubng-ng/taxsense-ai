@@ -93,7 +93,7 @@ export default function TaxCalculators() {
           return (
             <button
               key={calc.id}
-              onClick={() => setActive(calc.id)}
+              onClick={() => handleSelect(calc.id)}
               className={`flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
                 isActive
                   ? `${calc.bg} ${calc.border} shadow-sm`
