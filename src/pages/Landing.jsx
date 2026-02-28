@@ -203,7 +203,13 @@ export default function Landing() {
           <p className="text-lg text-slate-700 mb-8 max-w-2xl mx-auto">
             Join thousands of Nigerians who are optimizing their taxes with TaxSense. Start free today.
           </p>
-
+          <button
+            onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
+            className="inline-flex items-center justify-center px-8 py-3 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors gap-2"
+          >
+            Get Started Free
+            <ArrowRight className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
