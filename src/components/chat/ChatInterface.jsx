@@ -6,12 +6,13 @@ import { Send, Loader2 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
 import DocumentUploader from './DocumentUploader';
 
-export default function ChatInterface({ conversationId, onConversationCreate }) {
+export default function ChatInterface({ conversationId, onConversationCreate, isAnonymous }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [conversation, setConversation] = useState(null);
   const [attachedFileUrls, setAttachedFileUrls] = useState([]);
+  const [showSignupPrompt, setShowSignupPrompt] = useState(false);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
