@@ -1,21 +1,54 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '../utils';
-import { Shield, MessageSquare, Calculator, Lightbulb, ArrowRight, CheckCircle } from 'lucide-react';
+import { Shield, MessageSquare, Calculator, Lightbulb, ArrowRight, CheckCircle, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { base44 } from '@/api/base44Client';
 
 export default function Onboarding() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-blue-50 flex items-center justify-center p-4">
-      <div className="max-w-2xl w-full">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-2 mb-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+      {/* Header with Auth */}
+      <nav className="bg-white border-b border-slate-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
             <Shield className="w-8 h-8 text-emerald-600" />
-            <span className="text-3xl font-bold text-slate-900">TaxSense</span>
+            <span className="text-xl font-bold text-slate-900">TaxSense</span>
           </div>
-          <h1 className="text-4xl font-bold text-slate-900 mb-3">Your AI Tax Intelligence Assistant</h1>
-          <p className="text-lg text-slate-600">Get instant guidance on Nigerian tax laws, compliance, and optimization</p>
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
+              className="gap-2"
+            >
+              <LogIn className="w-4 h-4" />
+              Sign In
+            </Button>
+            <Button
+              onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
+              className="bg-emerald-600 hover:bg-emerald-700"
+            >
+              Sign Up Free
+            </Button>
+          </div>
+        </div>
+      </nav>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        {/* Hero */}
+        <div className="text-center mb-16">
+          <h1 className="text-5xl font-bold text-slate-900 mb-4">Your AI Tax Intelligence Assistant</h1>
+          <p className="text-xl text-slate-600 mb-8">Get instant guidance on Nigerian tax laws, compliance, and optimization</p>
+          <div className="flex gap-3 justify-center">
+            <Button
+              onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
+              size="lg"
+              className="bg-emerald-600 hover:bg-emerald-700 gap-2"
+            >
+              Get Started Free
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
 
         {/* Features */}
