@@ -51,6 +51,34 @@ export default function Home() {
     setSelectedConversationId(newConv.id);
   };
 
+  const handleDelete = async (e, convId) => {
+    e.stopPropagation();
+    await base44.agents.deleteConversation(convId);
+    setConversations(prev => prev.filter(c => c.id !== convId));
+    if (selectedConversationId === convId) {
+      setSelectedConversationId(null);
+      setChatKey(prev => prev + 1);
+    }
+  };
+
+  const startRename = (e, conv) => {
+    e.stopPropagation();
+    setRenamingId(conv.id);
+    setRenameValue(conv.metadata?.name || '');
+  };
+
+  const confirmRename = async (e, convId) => {
+    e.stopPropagation();
+    await base44.agents.updateConversation(convId, { metadata: { name: renameValue } });
+    setConversations(prev => prev.map(c => c.id === convId ? { ...c, metadata: { ...c.metadata, name: renameValue } } : c));
+    setRenamingId(null);
+  };
+
+  const cancelRename = (e) => {
+    e.stopPropagation();
+    setRenamingId(null);
+  };
+
   return (
     <div className="h-[calc(100vh-8rem)]">
       <div className="grid grid-cols-12 gap-6 h-full">
