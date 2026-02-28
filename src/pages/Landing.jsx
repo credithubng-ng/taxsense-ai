@@ -2,41 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Shield, TrendingDown, Calculator, BookOpen, Zap, Lock, ArrowRight } from 'lucide-react';
-import ChatInterface from '@/components/chat/ChatInterface';
-import { Card } from '@/components/ui/card';
-import { useState } from 'react';
 
 export default function Landing() {
-  const [showChat, setShowChat] = useState(false);
-
-  if (showChat) {
-    return (
-      <div className="h-screen flex flex-col bg-gradient-to-br from-slate-50 to-slate-100">
-        <nav className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16">
-              <button onClick={() => setShowChat(false)} className="flex items-center gap-2 hover:opacity-70 transition-opacity">
-                <Shield className="w-8 h-8 text-emerald-600" />
-                <span className="text-xl font-bold text-slate-900">TaxSense</span>
-              </button>
-              <Link
-                to={createPageUrl('Home')}
-                className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors"
-              >
-                Sign In / Sign Up
-              </Link>
-            </div>
-          </div>
-        </nav>
-        <div className="flex-1 overflow-hidden p-4">
-          <Card className="h-full flex flex-col">
-            <ChatInterface isAnonymous={true} />
-          </Card>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
       {/* Header */}
@@ -47,20 +14,12 @@ export default function Landing() {
               <Shield className="w-8 h-8 text-emerald-600" />
               <span className="text-xl font-bold text-slate-900">TaxSense</span>
             </div>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowChat(true)}
-                className="px-4 py-2 rounded-lg bg-white text-emerald-600 font-medium border border-emerald-600 hover:bg-emerald-50 transition-colors"
-              >
-                Try Free
-              </button>
-              <Link
-                to={createPageUrl('Home')}
-                className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors"
-              >
-                Sign In
-              </Link>
-            </div>
+            <Link
+              to={createPageUrl('Home')}
+              className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors"
+            >
+              Get Started
+            </Link>
           </div>
         </div>
       </nav>
@@ -84,22 +43,8 @@ export default function Landing() {
             >
               Learn More
             </a>
-            <div className="flex gap-3 mt-8">
-              <button
-                onClick={() => setShowChat(true)}
-                className="px-6 py-3 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700 transition-colors"
-              >
-                Try Free Chat
-              </button>
-              <Link
-                to={createPageUrl('Home')}
-                className="px-6 py-3 bg-white border border-slate-300 text-slate-900 font-semibold rounded-lg hover:bg-slate-50 transition-colors"
-              >
-                Sign In
-              </Link>
-            </div>
             <p className="text-sm text-slate-500 mt-6">
-              ✓ Unlimited free chat • ✓ No signup required • ✓ AI-powered guidance
+              ✓ AI-powered tax guidance • ✓ Real-time calculators • ✓ Personalized insights
             </p>
           </div>
 
@@ -161,7 +106,7 @@ export default function Landing() {
               <ul className="space-y-2 text-sm text-slate-600">
                 <li>✓ 24/7 tax guidance</li>
                 <li>✓ Personalized recommendations</li>
-                <li>✓ Unlimited free access</li>
+                <li>✓ Free chat access</li>
               </ul>
             </div>
 

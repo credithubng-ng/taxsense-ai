@@ -6,8 +6,7 @@ import { Send, Loader2 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
 import DocumentUploader from './DocumentUploader';
 
-
-export default function ChatInterface({ conversationId, onConversationCreate, isAnonymous = false }) {
+export default function ChatInterface({ conversationId, onConversationCreate }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -23,25 +22,20 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
     scrollToBottom();
   }, [messages]);
 
-
-
   useEffect(() => {
     if (conversationId) {
       loadConversation();
     }
   }, [conversationId]);
 
-
-
   const loadConversation = async () => {
-   if (isAnonymous) return; // Skip for anonymous users
-   try {
-     const conv = await base44.agents.getConversation(conversationId);
-     setConversation(conv);
-     setMessages(conv.messages || []);
-   } catch (error) {
-     console.error('Failed to load conversation:', error);
-   }
+    try {
+      const conv = await base44.agents.getConversation(conversationId);
+      setConversation(conv);
+      setMessages(conv.messages || []);
+    } catch (error) {
+      console.error('Failed to load conversation:', error);
+    }
   };
 
   const handleSend = async () => {
@@ -83,11 +77,7 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
         msgPayload.file_urls = fileUrls;
       }
 
-      // Optimistically add user message to UI
-      setMessages(prev => [...prev, msgPayload]);
-
       await base44.agents.addMessage(currentConv, msgPayload);
-      setIsLoading(false);
 
     } catch (error) {
       console.error('Failed to send message:', error);
@@ -96,16 +86,17 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   };
 
   useEffect(() => {
-    if (!conversation) return;
+    if (!conversationId) return;
 
-    const unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
+    const unsubscribe = base44.agents.subscribeToConversation(conversationId, (data) => {
       setMessages(data.messages || []);
+      setIsLoading(false);
     });
 
     return () => {
-      if (unsubscribe) unsubscribe();
+      unsubscribe();
     };
-  }, [conversation]);
+  }, [conversationId]);
 
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
