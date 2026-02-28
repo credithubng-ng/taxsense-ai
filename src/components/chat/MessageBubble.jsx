@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Button } from "@/components/ui/button";
-import { Copy, CheckCircle2, AlertCircle, Loader2, Clock } from 'lucide-react';
+import { Copy, CheckCircle2, AlertCircle, Loader2, Clock, Calculator, ArrowRight } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 
 const FunctionDisplay = ({ toolCall }) => {
   const [expanded, setExpanded] = useState(false);
