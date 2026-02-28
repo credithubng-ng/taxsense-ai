@@ -35,8 +35,11 @@ export default function Home() {
     }
   };
 
+  const [chatKey, setChatKey] = useState(0);
+
   const handleNewConversation = () => {
     setSelectedConversationId(null);
+    setChatKey(prev => prev + 1);
   };
 
   const handleConversationCreate = (newConv) => {
