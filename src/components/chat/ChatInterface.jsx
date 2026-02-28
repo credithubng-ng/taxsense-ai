@@ -39,10 +39,12 @@ export default function ChatInterface({ conversationId, onConversationCreate }) 
   };
 
   const handleSend = async () => {
-    if (!input.trim()) return;
+    if (!input.trim() && attachedFileUrls.length === 0) return;
 
     const userMessage = input.trim();
+    const fileUrls = [...attachedFileUrls];
     setInput('');
+    setAttachedFileUrls([]);
     setIsLoading(true);
 
     try {
@@ -62,10 +64,15 @@ export default function ChatInterface({ conversationId, onConversationCreate }) 
         }
       }
 
-      await base44.agents.addMessage(currentConv, {
+      const msgPayload = {
         role: 'user',
-        content: userMessage
-      });
+        content: userMessage || 'I have uploaded a document for your review.',
+      };
+      if (fileUrls.length > 0) {
+        msgPayload.file_urls = fileUrls;
+      }
+
+      await base44.agents.addMessage(currentConv, msgPayload);
 
     } catch (error) {
       console.error('Failed to send message:', error);
