@@ -51,44 +51,52 @@ export default function Onboarding() {
           </div>
         </div>
 
-        {/* Features */}
-        <div className="grid md:grid-cols-2 gap-4 mb-12">
-          <div className="bg-white rounded-lg p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-start gap-3">
-              <MessageSquare className="w-6 h-6 text-emerald-600 shrink-0 mt-1" />
+        {/* Features Grid */}
+        <div className="grid md:grid-cols-2 gap-6 mb-16">
+          <div className="bg-white rounded-xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-start gap-4">
+              <div className="p-3 bg-emerald-100 rounded-lg">
+                <MessageSquare className="w-6 h-6 text-emerald-600" />
+              </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">AI Chat Assistant</h3>
-                <p className="text-sm text-slate-600">Ask any tax-related questions and get expert guidance based on 2025 tax laws</p>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">AI Chat Assistant</h3>
+                <p className="text-slate-600">Ask any tax question and get instant expert guidance based on latest Nigerian tax laws</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-start gap-3">
-              <Calculator className="w-6 h-6 text-emerald-600 shrink-0 mt-1" />
+          <div className="bg-white rounded-xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-start gap-4">
+              <div className="p-3 bg-emerald-100 rounded-lg">
+                <Calculator className="w-6 h-6 text-emerald-600" />
+              </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Tax Calculators</h3>
-                <p className="text-sm text-slate-600">Calculate PAYE, VAT, CIT, and pension contributions instantly</p>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">Smart Calculators</h3>
+                <p className="text-slate-600">Calculate PAYE, VAT, CIT, and pension contributions with real-time accuracy</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-start gap-3">
-              <Lightbulb className="w-6 h-6 text-emerald-600 shrink-0 mt-1" />
+          <div className="bg-white rounded-xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-start gap-4">
+              <div className="p-3 bg-emerald-100 rounded-lg">
+                <Lightbulb className="w-6 h-6 text-emerald-600" />
+              </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Personalized Insights</h3>
-                <p className="text-sm text-slate-600">Get tailored tax strategies based on your income type and situation</p>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">Personalized Strategy</h3>
+                <p className="text-slate-600">Get tailored tax optimization tips based on your unique income profile</p>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-lg p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-            <div className="flex items-start gap-3">
-              <CheckCircle className="w-6 h-6 text-emerald-600 shrink-0 mt-1" />
+          <div className="bg-white rounded-xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-all">
+            <div className="flex items-start gap-4">
+              <div className="p-3 bg-emerald-100 rounded-lg">
+                <CheckCircle className="w-6 h-6 text-emerald-600" />
+              </div>
               <div>
-                <h3 className="font-semibold text-slate-900 mb-1">Compliance Made Easy</h3>
-                <p className="text-sm text-slate-600">Stay updated with the latest NTA 2025 regulations and requirements</p>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">Compliance Ready</h3>
+                <p className="text-slate-600">Stay updated with the latest NTA 2025 regulations and filing requirements</p>
               </div>
             </div>
           </div>
