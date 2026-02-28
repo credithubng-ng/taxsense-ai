@@ -42,31 +42,6 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   const handleSend = async () => {
     if (!input.trim() && attachedFileUrls.length === 0) return;
 
-    // For anonymous users, just add to local messages
-    if (isAnonymous) {
-      const userMessage = input.trim();
-      setInput('');
-      setAttachedFileUrls([]);
-      
-      // Add user message locally
-      setMessages(prev => [...prev, {
-        role: 'user',
-        content: userMessage
-      }]);
-      
-      // Add a simple response
-      setIsLoading(true);
-      setTimeout(() => {
-        setMessages(prev => [...prev, {
-          role: 'assistant',
-          content: 'Thank you for your question! To save your conversation and get personalized advice, please sign up for a free account.'
-        }]);
-        setShowSignupPrompt(true);
-        setIsLoading(false);
-      }, 1000);
-      return;
-    }
-
     const userMessage = input.trim();
     const fileUrls = [...attachedFileUrls];
     setInput('');
@@ -86,7 +61,8 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
           metadata: {
             name: smartName,
             description: smartDesc,
-            started_at: new Date().toISOString()
+            started_at: new Date().toISOString(),
+            is_anonymous: isAnonymous
           }
         });
         setConversation(currentConv);
@@ -104,6 +80,14 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
       }
 
       await base44.agents.addMessage(currentConv, msgPayload);
+      
+      // Show signup prompt after 2 assistant responses for anonymous users
+      if (isAnonymous) {
+        const assistantMsgCount = (currentConv.messages || []).filter(m => m.role === 'assistant').length;
+        if (assistantMsgCount >= 2) {
+          setShowSignupPrompt(true);
+        }
+      }
 
     } catch (error) {
       console.error('Failed to send message:', error);
