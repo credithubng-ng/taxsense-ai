@@ -30,9 +30,6 @@ export default function Home() {
         agent_name: 'taxsense'
       });
       setConversations(convs || []);
-      if (convs && convs.length > 0 && !selectedConversationId) {
-        setSelectedConversationId(convs[0].id);
-      }
     } catch (error) {
       console.error('Failed to load conversations:', error);
     }
