@@ -83,7 +83,7 @@ export default function SelfAssessmentCalculator() {
                   className="pl-7 h-9"
                   placeholder="0.00"
                   value={incomes[key]}
-                  onChange={e => setIncomes(prev => ({ ...prev, [key]: e.target.value }))}
+                  onChange={e => setIncomes(prev => ({ ...prev, [key]: fmtInput(e.target.value) }))}
                 />
               </div>
             </div>
@@ -105,7 +105,7 @@ export default function SelfAssessmentCalculator() {
               <Label className="text-xs">{label}</Label>
               <div className="relative">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
-                <Input className="pl-7 h-9" placeholder="0.00" value={value} onChange={e => set(e.target.value)} />
+                <Input className="pl-7 h-9" placeholder="0.00" value={value} onChange={e => set(fmtInput(e.target.value))} />
               </div>
             </div>
           ))}
@@ -117,7 +117,7 @@ export default function SelfAssessmentCalculator() {
         <Label>PAYE Already Deducted at Source (annual)</Label>
         <div className="relative max-w-xs">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₦</span>
-          <Input className="pl-7" placeholder="0.00" value={payeAlreadyPaid} onChange={e => setPayeAlreadyPaid(e.target.value)} />
+          <Input className="pl-7" placeholder="0.00" value={payeAlreadyPaid} onChange={e => setPayeAlreadyPaid(fmtInput(e.target.value))} />
         </div>
         <p className="text-xs text-slate-500">Enter total PAYE deducted from your salary by your employer during the year.</p>
       </div>
