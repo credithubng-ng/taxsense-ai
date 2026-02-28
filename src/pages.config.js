@@ -47,14 +47,16 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
-import Home from './pages/Home';
 import AdminDashboard from './pages/AdminDashboard';
+import Home from './pages/Home';
+import TaxCalculators from './pages/TaxCalculators';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
-    "Home": Home,
     "AdminDashboard": AdminDashboard,
+    "Home": Home,
+    "TaxCalculators": TaxCalculators,
 }
 
 export const pagesConfig = {
