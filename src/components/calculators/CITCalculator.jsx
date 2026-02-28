@@ -36,7 +36,7 @@ export default function CITCalculator() {
           <Label>Annual Turnover</Label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₦</span>
-            <Input className="pl-7" placeholder="0.00" value={turnover} onChange={e => setTurnover(e.target.value)} />
+            <Input className="pl-7" placeholder="0.00" value={turnover} onChange={e => setTurnover(fmtInput(e.target.value))} />
           </div>
           <p className="text-xs text-slate-500">Used to determine your company size tier</p>
         </div>
@@ -44,7 +44,7 @@ export default function CITCalculator() {
           <Label>Assessable Profit</Label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₦</span>
-            <Input className="pl-7" placeholder="0.00" value={profit} onChange={e => setProfit(e.target.value)} />
+            <Input className="pl-7" placeholder="0.00" value={profit} onChange={e => setProfit(fmtInput(e.target.value))} />
           </div>
           <p className="text-xs text-slate-500">Profit after allowable deductions</p>
         </div>

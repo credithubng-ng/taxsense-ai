@@ -40,7 +40,7 @@ export default function VATCalculator() {
           <Label>Amount</Label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₦</span>
-            <Input className="pl-7" placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)} />
+            <Input className="pl-7" placeholder="0.00" value={amount} onChange={e => setAmount(fmtInput(e.target.value))} />
           </div>
         </div>
         <div className="space-y-2">
