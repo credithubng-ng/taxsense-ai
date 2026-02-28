@@ -15,12 +15,12 @@ export default function Landing() {
               <Shield className="w-8 h-8 text-emerald-600" />
               <span className="text-xl font-bold text-slate-900">TaxSense</span>
             </div>
-            <Link
-              to={createPageUrl('Home')}
+            <button
+              onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
               className="px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition-colors"
             >
               Get Started
-            </Link>
+            </button>
           </div>
         </div>
       </nav>
