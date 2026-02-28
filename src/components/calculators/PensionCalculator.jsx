@@ -7,9 +7,12 @@ import { Info } from 'lucide-react';
 const fmt = (n) => "₦" + Number(n).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function PensionCalculator() {
+  const [employmentType, setEmploymentType] = useState('employed');
   const [gross, setGross] = useState('');
   const [frequency, setFrequency] = useState('monthly');
   const [voluntary, setVoluntary] = useState('');
+
+  const isSelfEmployed = employmentType === 'self_employed';
 
   const monthlyGross = useMemo(() => {
     const val = parseFloat(gross.replace(/,/g, '')) || 0;
@@ -18,28 +21,55 @@ export default function PensionCalculator() {
 
   const annualGross = monthlyGross * 12;
 
-  // CPS mandatory: 8% employee + 10% employer
+  // For employees: 8% employee + 10% employer mandatory CPS
+  // For self-employed: they bear BOTH sides (no employer), so 18% total, but minimum is 8% of monthly income
+  // Under PRA 2014, self-employed can join a PFA and contribute at least 8% of monthly income
   const employeeContrib = monthlyGross * 0.08;
-  const employerContrib = monthlyGross * 0.10;
-  const totalMandatoryMonthly = employeeContrib + employerContrib;
-  const totalMandatoryAnnual = totalMandatoryMonthly * 12;
+  const employerContrib = isSelfEmployed ? 0 : monthlyGross * 0.10;
+  const selfEmployedMandatory = isSelfEmployed ? monthlyGross * 0.08 : 0; // minimum 8%
+  const totalMandatoryMonthly = isSelfEmployed ? selfEmployedMandatory : (employeeContrib + employerContrib);
 
   // Voluntary Additional Contribution (VAC)
   const voluntaryMonthly = parseFloat(voluntary.replace(/,/g, '')) || 0;
   const voluntaryAnnual = voluntaryMonthly * 12;
 
-  // Tax saving: voluntary pension is tax-deductible (reduces PAYE taxable income)
-  // Under NTA 2025, approved pension contributions are allowable deductions
-  const taxSavingOnVoluntary = voluntaryAnnual * 0.15; // conservative: 15% bracket
+  const taxSavingOnVoluntary = voluntaryAnnual * 0.15;
 
   const totalMonthly = totalMandatoryMonthly + voluntaryMonthly;
   const totalAnnual = totalMonthly * 12;
 
   return (
     <div className="space-y-6">
+
+      {/* Employment Type Toggle */}
+      <div className="space-y-2">
+        <Label>Employment Type</Label>
+        <div className="flex rounded-md border border-input overflow-hidden">
+          {[
+            { key: 'employed', label: 'Employed' },
+            { key: 'self_employed', label: 'Self-Employed' },
+          ].map(({ key, label }) => (
+            <button
+              key={key}
+              onClick={() => setEmploymentType(key)}
+              className={`flex-1 py-2 text-sm font-medium transition-colors ${
+                employmentType === key ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {isSelfEmployed && (
+          <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-md px-3 py-2">
+            As a self-employed individual, you bear your own CPS contributions. Under the Pension Reform Act 2014, you can enrol with any licensed PFA and contribute a minimum of 8% of your monthly income. There is no employer contribution.
+          </p>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <Label>Gross Salary</Label>
+          <Label>{isSelfEmployed ? 'Monthly Business Income' : 'Gross Salary'}</Label>
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₦</span>
             <Input
