@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { Calculator, Users, ShoppingCart, Building2, ChevronRight } from 'lucide-react';
+import { Calculator, Users, ShoppingCart, Building2, ChevronRight, PiggyBank, ClipboardList } from 'lucide-react';
 import PAYECalculator from '@/components/calculators/PAYECalculator';
 import VATCalculator from '@/components/calculators/VATCalculator';
 import CITCalculator from '@/components/calculators/CITCalculator';
+import PensionCalculator from '@/components/calculators/PensionCalculator';
+import SelfAssessmentCalculator from '@/components/calculators/SelfAssessmentCalculator';
 
 const CALCULATORS = [
   {
@@ -34,6 +36,26 @@ const CALCULATORS = [
     bg: 'bg-purple-50',
     border: 'border-purple-200',
     component: CITCalculator,
+  },
+  {
+    id: 'pension',
+    label: 'Pension Calculator',
+    icon: PiggyBank,
+    description: 'CPS mandatory + voluntary contributions',
+    color: 'text-orange-600',
+    bg: 'bg-orange-50',
+    border: 'border-orange-200',
+    component: PensionCalculator,
+  },
+  {
+    id: 'selfassessment',
+    label: 'Self Assessment',
+    icon: ClipboardList,
+    description: 'Annual tax filing for multiple income sources',
+    color: 'text-rose-600',
+    bg: 'bg-rose-50',
+    border: 'border-rose-200',
+    component: SelfAssessmentCalculator,
   },
 ];
 
