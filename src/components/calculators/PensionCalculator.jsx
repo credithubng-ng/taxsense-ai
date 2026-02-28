@@ -52,8 +52,8 @@ export default function PensionCalculator() {
             <button
               key={key}
               onClick={() => setEmploymentType(key)}
-              className={`flex-1 py-2 text-sm font-medium transition-colors ${
-                employmentType === key ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'
+              className={`flex-1 py-2 text-sm font-medium transition-all rounded-md ${
+                employmentType === key ? 'bg-white text-emerald-700 shadow-sm font-semibold' : 'text-slate-500 hover:text-slate-700'
               }`}
             >
               {label}
