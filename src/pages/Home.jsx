@@ -114,10 +114,10 @@ export default function Home() {
                   return name.includes(q) || desc.includes(q);
                 })
                 .map((conv) => (
-                <button
+                <div
                   key={conv.id}
                   onClick={() => setSelectedConversationId(conv.id)}
-                  className={`w-full text-left p-3 rounded-lg transition-colors ${
+                  className={`group w-full text-left p-3 rounded-lg transition-colors cursor-pointer ${
                     selectedConversationId === conv.id
                       ? 'bg-emerald-50 border border-emerald-200'
                       : 'bg-white border border-slate-200 hover:bg-slate-50'
@@ -126,20 +126,35 @@ export default function Home() {
                   <div className="flex items-start gap-2">
                     <MessageSquare className="w-4 h-4 text-slate-400 mt-0.5 shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-slate-900 truncate">
-                        {conv.metadata?.name || 'Tax Consultation'}
-                      </p>
-                      {conv.metadata?.description && (
-                        <p className="text-xs text-slate-500 truncate mt-0.5">
-                          {conv.metadata.description}
+                      {renamingId === conv.id ? (
+                        <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
+                          <input
+                            autoFocus
+                            value={renameValue}
+                            onChange={e => setRenameValue(e.target.value)}
+                            onKeyDown={e => { if (e.key === 'Enter') confirmRename(e, conv.id); if (e.key === 'Escape') cancelRename(e); }}
+                            className="flex-1 text-xs border border-slate-300 rounded px-1.5 py-0.5 outline-none focus:border-emerald-400"
+                          />
+                          <button onClick={e => confirmRename(e, conv.id)} className="text-emerald-600 hover:text-emerald-700"><Check className="w-3.5 h-3.5" /></button>
+                          <button onClick={cancelRename} className="text-slate-400 hover:text-slate-600"><X className="w-3.5 h-3.5" /></button>
+                        </div>
+                      ) : (
+                        <p className="text-sm font-medium text-slate-900 truncate">
+                          {conv.metadata?.name || 'Tax Consultation'}
                         </p>
                       )}
                       <p className="text-xs text-slate-400 mt-0.5">
                         {new Date(conv.created_date).toLocaleDateString()}
                       </p>
                     </div>
+                    {renamingId !== conv.id && (
+                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                        <button onClick={e => startRename(e, conv)} className="p-1 text-slate-400 hover:text-slate-600 rounded"><Pencil className="w-3 h-3" /></button>
+                        <button onClick={e => handleDelete(e, conv.id)} className="p-1 text-slate-400 hover:text-red-500 rounded"><Trash2 className="w-3 h-3" /></button>
+                      </div>
+                    )}
                   </div>
-                </button>
+                </div>
               ))}
               {conversations.length === 0 && (
                 <p className="text-sm text-slate-500 text-center py-4">
