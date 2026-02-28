@@ -109,6 +109,7 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
       setMessages(prev => [...prev, msgPayload]);
 
       await base44.agents.addMessage(currentConv, msgPayload);
+      setIsLoading(false);
 
       // Increment anonymous user count
       if (isAnonymous && ipAddress) {
