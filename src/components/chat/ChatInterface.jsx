@@ -127,9 +127,7 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
       setIsLoading(false);
     });
 
-    return () => {
-      unsubscribe();
-    };
+    return () => unsubscribe();
   }, [conversation]);
 
   const handleKeyPress = (e) => {
