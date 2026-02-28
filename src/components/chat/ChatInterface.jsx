@@ -98,16 +98,11 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   useEffect(() => {
     if (!conversation) return;
 
-    let unsubscribe;
-    const timer = setTimeout(() => {
-      unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
-        setMessages(data.messages || []);
-        setIsLoading(false);
-      });
-    }, 100);
+    const unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
+      setMessages(data.messages || []);
+    });
 
     return () => {
-      clearTimeout(timer);
       if (unsubscribe) unsubscribe();
     };
   }, [conversation]);
