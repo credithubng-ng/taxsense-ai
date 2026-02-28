@@ -62,7 +62,7 @@ export default function Layout({ children, currentPageName }) {
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               {user && (
                 <div className="flex items-center gap-3">
                   <div className="text-right hidden sm:block">
@@ -70,15 +70,60 @@ export default function Layout({ children, currentPageName }) {
                     <p className="text-xs text-slate-500">{user.email}</p>
                   </div>
                   {isAdmin && (
-                    <span className="px-2 py-1 text-xs font-semibold text-emerald-700 bg-emerald-100 rounded-full">
+                    <span className="px-2 py-1 text-xs font-semibold text-emerald-700 bg-emerald-100 rounded-full hidden sm:inline">
                       Admin
                     </span>
                   )}
                 </div>
               )}
+              {/* Hamburger button — mobile only */}
+              <button
+                className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors"
+                onClick={() => setMenuOpen(o => !o)}
+              >
+                {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
             </div>
           </div>
         </div>
+
+        {/* Mobile dropdown menu */}
+        {menuOpen && (
+          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 flex flex-col gap-1">
+            <Link
+              to={createPageUrl('Home')}
+              onClick={() => setMenuOpen(false)}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                currentPageName === 'Home' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <MessageSquare className="w-4 h-4" />
+              <span className="font-medium">Chat</span>
+            </Link>
+            <Link
+              to={createPageUrl('TaxCalculators')}
+              onClick={() => setMenuOpen(false)}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                currentPageName === 'TaxCalculators' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <Calculator className="w-4 h-4" />
+              <span className="font-medium">Calculators</span>
+            </Link>
+            {isAdmin && (
+              <Link
+                to={createPageUrl('AdminDashboard')}
+                onClick={() => setMenuOpen(false)}
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                  currentPageName === 'AdminDashboard' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span className="font-medium">Admin Dashboard</span>
+              </Link>
+            )}
+          </div>
+        )}
       </nav>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {children}
