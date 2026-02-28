@@ -35,6 +35,17 @@ export default function Layout({ children, currentPageName }) {
                   <MessageSquare className="w-4 h-4" />
                   <span className="font-medium">Chat</span>
                 </Link>
+                <Link
+                  to={createPageUrl('TaxCalculators')}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                    currentPageName === 'TaxCalculators'
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <Calculator className="w-4 h-4" />
+                  <span className="font-medium">Calculators</span>
+                </Link>
                 {isAdmin && (
                   <Link
                     to={createPageUrl('AdminDashboard')}
