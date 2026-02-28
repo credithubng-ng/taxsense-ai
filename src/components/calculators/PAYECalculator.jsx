@@ -89,28 +89,33 @@ export default function PAYECalculator() {
       </div>
 
       {/* Allowable Deductions */}
-      <div>
-        <p className="text-sm font-semibold text-slate-700 mb-1">Allowable Deductions <span className="font-normal text-slate-400">(annual, optional)</span></p>
-        <p className="text-xs text-slate-500 mb-3">These reduce your taxable income under NTA 2025.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            { label: "Pension (CPS / VAC)", value: pension, set: setPension },
-            { label: "NHIS Contributions", value: nhis, set: setNhis },
-            { label: "NHF Contributions", value: nhf, set: setNhf },
-          ].map(({ label, value, set }) => (
-            <div key={label} className="space-y-1">
-              <Label className="text-xs">{label}</Label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
-                <Input className="pl-7 h-9" placeholder="0.00" value={value} onChange={e => set(e.target.value)} />
+      {annual > 0 && (
+        <div>
+          <p className="text-sm font-semibold text-slate-700 mb-1">Allowable Deductions</p>
+          <p className="text-xs text-slate-500 mb-3">Auto-calculated from your gross income under NTA 2025. These reduce your taxable income.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+            {[
+              { label: "Pension CPS (8% of gross)", value: fmt(mandatoryPension) },
+              { label: "NHIS (2.5% of gross)", value: fmt(nhis) },
+              { label: "NHF (2.5% of gross)", value: fmt(nhf) },
+            ].map(({ label, value }) => (
+              <div key={label} className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+                <p className="text-xs text-slate-500">{label}</p>
+                <p className="text-sm font-semibold text-slate-700 mt-0.5">{value} <span className="text-xs font-normal text-slate-400">/ yr</span></p>
               </div>
+            ))}
+          </div>
+          <div className="space-y-1">
+            <Label className="text-xs">Voluntary Pension Contribution <span className="text-slate-400 font-normal">(monthly, optional)</span></Label>
+            <div className="relative max-w-xs">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+              <Input className="pl-7 h-9" placeholder="0.00" value={voluntaryPension} onChange={e => setVoluntaryPension(e.target.value)} />
             </div>
-          ))}
+            <p className="text-xs text-slate-500">Voluntary pension is also tax-deductible under NTA 2025.</p>
+          </div>
+          <p className="text-xs text-emerald-700 mt-3 font-medium">Total deductions: {fmt(totalDeductions)} → Taxable income: {fmt(taxableIncome)}</p>
         </div>
-        {totalDeductions > 0 && (
-          <p className="text-xs text-emerald-700 mt-2 font-medium">Total deductions: {fmt(totalDeductions)} → Taxable income: {fmt(taxableIncome)}</p>
-        )}
-      </div>
+      )}
 
       {annual > 0 && (
         <>
