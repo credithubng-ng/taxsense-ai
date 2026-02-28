@@ -37,6 +37,7 @@ export default function Home() {
   };
 
   const [chatKey, setChatKey] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const handleNewConversation = () => {
     setSelectedConversationId(null);
