@@ -100,6 +100,8 @@ export default function ChatInterface({ conversationId, onConversationCreate }) 
     }
   };
 
+  const canSend = (input.trim() || attachedFileUrls.length > 0) && !isLoading;
+
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
