@@ -32,22 +32,23 @@ function calcPAYE(annual) {
 export default function PAYECalculator() {
   const [gross, setGross] = useState('');
   const [frequency, setFrequency] = useState('annual');
-  const [pension, setPension] = useState('');
-  const [nhis, setNhis] = useState('');
-  const [nhf, setNhf] = useState('');
+  const [voluntaryPension, setVoluntaryPension] = useState('');
 
   const annual = useMemo(() => {
     const val = parseFloat(gross.replace(/,/g, '')) || 0;
     return frequency === 'monthly' ? val * 12 : val;
   }, [gross, frequency]);
 
-  const totalDeductions = useMemo(() => {
-    const p = parseFloat(pension.replace(/,/g, '')) || 0;
-    const n = parseFloat(nhis.replace(/,/g, '')) || 0;
-    const h = parseFloat(nhf.replace(/,/g, '')) || 0;
-    return p + n + h;
-  }, [pension, nhis, nhf]);
+  const monthlyGross = annual / 12;
 
+  // Auto-calculated statutory deductions (annual)
+  const mandatoryPension = monthlyGross * 0.08 * 12; // 8% of gross monthly salary
+  const nhis = annual * 0.025;                        // 2.5% of annual gross
+  const nhf = annual * 0.025;                         // 2.5% of annual gross (NHF contribution)
+
+  const voluntaryPensionAnnual = (parseFloat(voluntaryPension.replace(/,/g, '')) || 0) * 12;
+
+  const totalDeductions = mandatoryPension + nhis + nhf + voluntaryPensionAnnual;
   const taxableIncome = Math.max(0, annual - totalDeductions);
   const { tax, breakdown } = useMemo(() => calcPAYE(taxableIncome), [taxableIncome]);
   const monthly = tax / 12;
