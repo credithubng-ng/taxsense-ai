@@ -44,7 +44,7 @@ export default function PensionCalculator() {
       {/* Employment Type Toggle */}
       <div className="space-y-2">
         <Label>Employment Type</Label>
-        <div className="flex rounded-md border border-input overflow-hidden">
+        <div className="flex rounded-lg border border-slate-300 overflow-hidden bg-slate-100 p-1 gap-1">
           {[
             { key: 'employed', label: 'Employed' },
             { key: 'self_employed', label: 'Self-Employed' },
