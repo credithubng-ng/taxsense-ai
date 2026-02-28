@@ -99,7 +99,7 @@ export default function Landing() {
               </Link>
             </div>
             <p className="text-sm text-slate-500 mt-6">
-              ✓ 5 free questions per day • ✓ No signup required • ✓ AI-powered guidance
+              ✓ Unlimited free chat • ✓ No signup required • ✓ AI-powered guidance
             </p>
           </div>
 
@@ -161,7 +161,7 @@ export default function Landing() {
               <ul className="space-y-2 text-sm text-slate-600">
                 <li>✓ 24/7 tax guidance</li>
                 <li>✓ Personalized recommendations</li>
-                <li>✓ Free chat access</li>
+                <li>✓ Unlimited free access</li>
               </ul>
             </div>
 

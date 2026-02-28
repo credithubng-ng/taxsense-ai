@@ -49,18 +49,18 @@
  */
 import AdminDashboard from './pages/AdminDashboard';
 import Home from './pages/Home';
+import Landing from './pages/Landing';
 import Onboarding from './pages/Onboarding';
 import TaxCalculators from './pages/TaxCalculators';
-import Landing from './pages/Landing';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "AdminDashboard": AdminDashboard,
     "Home": Home,
+    "Landing": Landing,
     "Onboarding": Onboarding,
     "TaxCalculators": TaxCalculators,
-    "Landing": Landing,
 }
 
 export const pagesConfig = {
