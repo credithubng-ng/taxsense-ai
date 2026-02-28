@@ -11,6 +11,7 @@ export default function ChatInterface({ conversationId, onConversationCreate }) 
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [conversation, setConversation] = useState(null);
+  const [attachedFileUrls, setAttachedFileUrls] = useState([]);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
