@@ -147,15 +147,17 @@ export default function PensionCalculator() {
               </thead>
               <tbody>
                 <tr className="border-t border-slate-100">
-                  <td className="px-4 py-2 text-slate-700">Your CPS (8%)</td>
-                  <td className="px-4 py-2 text-right text-slate-600">{fmt(employeeContrib)}</td>
-                  <td className="px-4 py-2 text-right text-slate-600">{fmt(employeeContrib * 12)}</td>
+                  <td className="px-4 py-2 text-slate-700">Your CPS ({isSelfEmployed ? 'min. 8%' : '8%'})</td>
+                  <td className="px-4 py-2 text-right text-slate-600">{fmt(isSelfEmployed ? selfEmployedMandatory : employeeContrib)}</td>
+                  <td className="px-4 py-2 text-right text-slate-600">{fmt((isSelfEmployed ? selfEmployedMandatory : employeeContrib) * 12)}</td>
                 </tr>
-                <tr className="border-t border-slate-100">
-                  <td className="px-4 py-2 text-slate-700">Employer CPS (10%)</td>
-                  <td className="px-4 py-2 text-right text-slate-600">{fmt(employerContrib)}</td>
-                  <td className="px-4 py-2 text-right text-slate-600">{fmt(employerContrib * 12)}</td>
-                </tr>
+                {!isSelfEmployed && (
+                  <tr className="border-t border-slate-100">
+                    <td className="px-4 py-2 text-slate-700">Employer CPS (10%)</td>
+                    <td className="px-4 py-2 text-right text-slate-600">{fmt(employerContrib)}</td>
+                    <td className="px-4 py-2 text-right text-slate-600">{fmt(employerContrib * 12)}</td>
+                  </tr>
+                )}
                 {voluntaryMonthly > 0 && (
                   <tr className="border-t border-slate-100">
                     <td className="px-4 py-2 text-slate-700">
