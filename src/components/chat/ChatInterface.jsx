@@ -35,6 +35,9 @@ export default function ChatInterface({ conversationId, onConversationCreate }) 
       setMessages(conv.messages || []);
     } catch (error) {
       console.error('Failed to load conversation:', error);
+      // If loading fails, start fresh without throwing
+      setConversation(null);
+      setMessages([]);
     }
   };
 
