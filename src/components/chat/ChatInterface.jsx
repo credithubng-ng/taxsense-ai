@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Send, Loader2 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
+import DocumentUploader from './DocumentUploader';
 
 export default function ChatInterface({ conversationId, onConversationCreate }) {
   const [messages, setMessages] = useState([]);
