@@ -3,7 +3,8 @@ import { base44 } from '@/api/base44Client';
 import ChatInterface from '../components/chat/ChatInterface';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, MessageSquare } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Plus, MessageSquare, Search } from 'lucide-react';
 
 export default function Home() {
   const [conversations, setConversations] = useState([]);
