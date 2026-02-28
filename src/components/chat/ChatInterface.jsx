@@ -161,20 +161,24 @@ export default function ChatInterface({ conversationId, onConversationCreate }) 
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="border-t border-slate-200 bg-white p-4">
+      <div className="border-t border-slate-200 bg-white p-4 space-y-2">
+        <DocumentUploader
+          onDocumentsReady={setAttachedFileUrls}
+          disabled={isLoading}
+        />
         <div className="flex gap-3">
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder="Ask about Nigerian tax laws, compliance, or your obligations..."
+            placeholder="Ask about Nigerian tax laws, or attach a payslip, invoice, or financial document..."
             className="resize-none"
             rows={2}
             disabled={isLoading}
           />
           <Button
             onClick={handleSend}
-            disabled={!input.trim() || isLoading}
+            disabled={!canSend}
             className="bg-emerald-600 hover:bg-emerald-700"
           >
             {isLoading ? (
@@ -184,8 +188,8 @@ export default function ChatInterface({ conversationId, onConversationCreate }) 
             )}
           </Button>
         </div>
-        <p className="text-xs text-slate-500 mt-2">
-          TaxSense provides informational guidance only. Not a replacement for professional tax advice.
+        <p className="text-xs text-slate-500">
+          TaxSense provides informational guidance only. Supports PDF, images (PNG/JPG), CSV up to 10MB.
         </p>
       </div>
     </div>
