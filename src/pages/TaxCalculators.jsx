@@ -63,6 +63,17 @@ export default function TaxCalculators() {
   const [active, setActive] = useState('paye');
   const current = CALCULATORS.find(c => c.id === active);
   const ActiveComponent = current?.component;
+  const panelRef = React.useRef(null);
+
+  const handleSelect = (id) => {
+    setActive(id);
+    // On mobile, scroll to the calculator panel
+    if (window.innerWidth < 640) {
+      setTimeout(() => {
+        panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
