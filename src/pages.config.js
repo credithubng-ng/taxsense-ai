@@ -50,6 +50,7 @@
 import AdminDashboard from './pages/AdminDashboard';
 import Home from './pages/Home';
 import TaxCalculators from './pages/TaxCalculators';
+import Onboarding from './pages/Onboarding';
 import __Layout from './Layout.jsx';
 
 
@@ -57,6 +58,7 @@ export const PAGES = {
     "AdminDashboard": AdminDashboard,
     "Home": Home,
     "TaxCalculators": TaxCalculators,
+    "Onboarding": Onboarding,
 }
 
 export const pagesConfig = {
