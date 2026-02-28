@@ -122,17 +122,18 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   useEffect(() => {
     if (!conversation) return;
 
-    // Small delay to ensure subscription is established after conversation creation
+    let unsubscribe;
     const timer = setTimeout(() => {
-      const unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
+      unsubscribe = base44.agents.subscribeToConversation(conversation.id, (data) => {
         setMessages(data.messages || []);
         setIsLoading(false);
       });
-
-      return () => unsubscribe();
     }, 100);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      if (unsubscribe) unsubscribe();
+    };
   }, [conversation]);
 
   const handleKeyPress = (e) => {
