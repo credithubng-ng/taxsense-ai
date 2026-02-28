@@ -189,7 +189,7 @@ export default function PensionCalculator() {
 
       <div className="flex gap-2 bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
-        <p>Based on the <strong>Pension Reform Act 2014</strong> and <strong>NTA 2025</strong>. Mandatory CPS: 8% employee + 10% employer. Voluntary Additional Contributions (VAC) are tax-deductible as approved pension contributions under NTA 2025.</p>
+        <p>Based on the <strong>Pension Reform Act 2014</strong> and <strong>NTA 2025</strong>. Employed: 8% employee + 10% employer mandatory CPS. Self-employed: minimum 8% of monthly income, fully self-funded. Voluntary Additional Contributions (VAC) are tax-deductible under NTA 2025.</p>
       </div>
     </div>
   );
