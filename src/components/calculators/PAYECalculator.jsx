@@ -67,7 +67,7 @@ export default function PAYECalculator() {
               className="pl-7"
               placeholder="0.00"
               value={gross}
-              onChange={e => setGross(e.target.value)}
+              onChange={e => setGross(fmtInput(e.target.value))}
             />
           </div>
         </div>
@@ -110,7 +110,7 @@ export default function PAYECalculator() {
             <Label className="text-xs">Voluntary Pension Contribution <span className="text-slate-400 font-normal">(monthly, optional)</span></Label>
             <div className="relative max-w-xs">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
-              <Input className="pl-7 h-9" placeholder="0.00" value={voluntaryPension} onChange={e => setVoluntaryPension(e.target.value)} />
+              <Input className="pl-7 h-9" placeholder="0.00" value={voluntaryPension} onChange={e => setVoluntaryPension(fmtInput(e.target.value))} />
             </div>
             <p className="text-xs text-slate-500">Voluntary pension is also tax-deductible under NTA 2025.</p>
           </div>
