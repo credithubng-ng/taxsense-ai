@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import { createPageUrl } from '../utils';
 import ChatInterface from '../components/chat/ChatInterface';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,9 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Plus, MessageSquare, Search, Trash2, Pencil, Check, X } from 'lucide-react';
 
 export default function Home() {
+  const navigate = useNavigate();
   const [conversations, setConversations] = useState([]);
   const [selectedConversationId, setSelectedConversationId] = useState(null);
   const [user, setUser] = useState(null);
+  const [isFirstTime, setIsFirstTime] = useState(false);
 
   useEffect(() => {
     loadUser();
@@ -19,6 +23,17 @@ export default function Home() {
     try {
       const currentUser = await base44.auth.me();
       setUser(currentUser);
+      // Check if this is first time - if user has no conversations
+      const convs = await base44.agents.listConversations({
+        agent_name: 'taxsense'
+      });
+      if (!convs || convs.length === 0) {
+        const hasSeenOnboarding = localStorage.getItem(`onboarded_${currentUser.id}`);
+        if (!hasSeenOnboarding) {
+          setIsFirstTime(true);
+          return;
+        }
+      }
       loadConversations();
     } catch (error) {
       console.error('Failed to load user:', error);
