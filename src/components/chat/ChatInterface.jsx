@@ -5,7 +5,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Send, Loader2 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
 import DocumentUploader from './DocumentUploader';
-import AnonymousSignUpPrompt from './AnonymousSignUpPrompt';
+
 
 export default function ChatInterface({ conversationId, onConversationCreate, isAnonymous = false }) {
   const [messages, setMessages] = useState([]);
@@ -13,8 +13,6 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
   const [isLoading, setIsLoading] = useState(false);
   const [conversation, setConversation] = useState(null);
   const [attachedFileUrls, setAttachedFileUrls] = useState([]);
-  const [ipAddress, setIpAddress] = useState(null);
-  const [anonymousUsage, setAnonymousUsage] = useState(null);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -25,11 +23,7 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
     scrollToBottom();
   }, [messages]);
 
-  useEffect(() => {
-    if (isAnonymous) {
-      getIpAndCheckUsage();
-    }
-  }, [isAnonymous]);
+
 
   useEffect(() => {
     if (conversationId) {
@@ -37,18 +31,7 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
     }
   }, [conversationId]);
 
-  const getIpAndCheckUsage = async () => {
-    try {
-      const res = await fetch('https://api.ipify.org?format=json');
-      const data = await res.json();
-      setIpAddress(data.ip);
-      
-      const usage = await base44.functions.invoke('checkAnonymousUsage', { ip_address: data.ip });
-      setAnonymousUsage(usage.data);
-    } catch (error) {
-      console.error('Failed to check usage:', error);
-    }
-  };
+
 
   const loadConversation = async () => {
    if (isAnonymous) return; // Skip for anonymous users
@@ -63,11 +46,6 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
 
   const handleSend = async () => {
     if (!input.trim() && attachedFileUrls.length === 0) return;
-
-    // Check anonymous user limit
-    if (isAnonymous && anonymousUsage && !anonymousUsage.can_ask) {
-      return; // Block sending if limit reached
-    }
 
     const userMessage = input.trim();
     const fileUrls = [...attachedFileUrls];
@@ -111,12 +89,6 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
       await base44.agents.addMessage(currentConv, msgPayload);
       setIsLoading(false);
 
-      // Increment anonymous user count
-      if (isAnonymous && ipAddress) {
-        await base44.functions.invoke('incrementAnonymousUsage', { ip_address: ipAddress });
-        await getIpAndCheckUsage();
-      }
-
     } catch (error) {
       console.error('Failed to send message:', error);
       setIsLoading(false);
@@ -147,14 +119,11 @@ export default function ChatInterface({ conversationId, onConversationCreate, is
     }
   };
 
-  const canSend = (input.trim() || attachedFileUrls.length > 0) && !isLoading && (!isAnonymous || (anonymousUsage?.can_ask));
+  const canSend = (input.trim() || attachedFileUrls.length > 0) && !isLoading;
 
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
-        {isAnonymous && anonymousUsage && (
-          <AnonymousSignUpPrompt remaining={anonymousUsage.remaining} />
-        )}
         {messages.length === 0 && !isLoading && (
           <div className="text-center py-12 max-w-2xl mx-auto">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 mb-4">
