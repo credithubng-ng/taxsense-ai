@@ -173,7 +173,7 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {activeTab === 'conversations' && isLoading ? (
+      {activeTab === 'conversations' && (isLoading ? (
         <div className="text-center py-12">
           <p className="text-slate-500">Loading flagged conversations...</p>
         </div>
