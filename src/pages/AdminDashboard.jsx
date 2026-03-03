@@ -173,11 +173,12 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {activeTab === 'conversations' && (isLoading ? (
+      {activeTab === 'conversations' && isLoading && (
         <div className="text-center py-12">
           <p className="text-slate-500">Loading flagged conversations...</p>
         </div>
-      ) : flaggedConversations.length === 0 ? (
+      )}
+      {activeTab === 'conversations' && !isLoading && flaggedConversations.length === 0 && (
         <Card>
           <CardContent className="text-center py-12">
             <AlertCircle className="w-12 h-12 text-slate-300 mx-auto mb-4" />
@@ -185,7 +186,8 @@ export default function AdminDashboard() {
             <p className="text-slate-600">All conversations are clear. Check back later.</p>
           </CardContent>
         </Card>
-      ) : (
+      )}
+      {activeTab === 'conversations' && !isLoading && flaggedConversations.length > 0 && (
         <div className="grid grid-cols-12 gap-6">
           <div className="col-span-12 lg:col-span-5 space-y-4">
             {flaggedConversations.map((conv) => (
