@@ -134,6 +134,16 @@ export default function Layout({ children, currentPageName }) {
               <span className="font-medium">Chat</span>
             </Link>
             <Link
+              to={createPageUrl('ConsultantDirectory')}
+              onClick={() => setMenuOpen(false)}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
+                currentPageName === 'ConsultantDirectory' ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <Users className="w-4 h-4" />
+              <span className="font-medium">Consultants</span>
+            </Link>
+            <Link
               to={createPageUrl('TaxCalculators')}
               onClick={() => setMenuOpen(false)}
               className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${
