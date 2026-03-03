@@ -1,0 +1,168 @@
+import React, { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Shield, CheckCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Card } from '@/components/ui/card';
+import { createPageUrl } from '@/utils';
+import { Link } from 'react-router-dom';
+
+const SPECIALIZATIONS = [
+  "Personal Income Tax",
+  "Corporate Tax",
+  "VAT & Indirect Taxes",
+  "Transfer Pricing",
+  "Tax Audit & Investigation",
+  "Estate Planning",
+  "Payroll & PAYE",
+  "Customs & Excise"
+];
+
+export default function ConsultantApply() {
+  const [form, setForm] = useState({
+    full_name: '',
+    email: '',
+    phone: '',
+    location: '',
+    years_experience: '',
+    certifications: '',
+    website: '',
+    linkedin: '',
+    bio: '',
+    specializations: []
+  });
+  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const toggleSpec = (spec) => {
+    setForm(prev => ({
+      ...prev,
+      specializations: prev.specializations.includes(spec)
+        ? prev.specializations.filter(s => s !== spec)
+        : [...prev.specializations, spec]
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (form.specializations.length === 0) return alert('Please select at least one specialization.');
+    setLoading(true);
+    await base44.entities.Consultant.create({
+      ...form,
+      years_experience: Number(form.years_experience),
+      status: 'pending'
+    });
+    setSubmitted(true);
+    setLoading(false);
+  };
+
+  if (submitted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-6">
+        <Card className="max-w-md w-full p-8 text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-100 mb-4">
+            <CheckCircle className="w-8 h-8 text-emerald-600" />
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">Application Submitted!</h2>
+          <p className="text-slate-600 mb-6">
+            Thank you for applying. Our team will review your profile and get back to you within 2–3 business days.
+          </p>
+          <Link to={createPageUrl('Landing')}>
+            <Button variant="outline" className="w-full">Back to Home</Button>
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-12 px-4">
+      <div className="max-w-2xl mx-auto">
+        <div className="flex items-center gap-2 mb-8">
+          <Shield className="w-7 h-7 text-emerald-600" />
+          <span className="text-xl font-bold text-slate-900">TaxSense</span>
+        </div>
+
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">Join as a Tax Consultant</h1>
+          <p className="text-slate-600">Apply to be listed in our verified consultant directory and get matched with clients.</p>
+        </div>
+
+        <Card className="p-6">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
+                <Input required value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} placeholder="John Adewale" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Professional Email *</label>
+                <Input required type="email" value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} placeholder="john@firm.com" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Phone Number *</label>
+                <Input required value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} placeholder="+234 800 000 0000" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Location (State/City) *</label>
+                <Input required value={form.location} onChange={e => setForm(p => ({ ...p, location: e.target.value }))} placeholder="Lagos" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Years of Experience</label>
+                <Input type="number" min="0" value={form.years_experience} onChange={e => setForm(p => ({ ...p, years_experience: e.target.value }))} placeholder="10" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Certifications</label>
+                <Input value={form.certifications} onChange={e => setForm(p => ({ ...p, certifications: e.target.value }))} placeholder="ICAN, CITN, ACA" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Website</label>
+                <Input value={form.website} onChange={e => setForm(p => ({ ...p, website: e.target.value }))} placeholder="https://yourfirm.com" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">LinkedIn</label>
+                <Input value={form.linkedin} onChange={e => setForm(p => ({ ...p, linkedin: e.target.value }))} placeholder="https://linkedin.com/in/..." />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-2">Specializations * <span className="text-slate-400 font-normal">(select all that apply)</span></label>
+              <div className="flex flex-wrap gap-2">
+                {SPECIALIZATIONS.map(spec => (
+                  <button
+                    key={spec}
+                    type="button"
+                    onClick={() => toggleSpec(spec)}
+                    className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+                      form.specializations.includes(spec)
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-400'
+                    }`}
+                  >
+                    {spec}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Professional Bio *</label>
+              <Textarea
+                required
+                value={form.bio}
+                onChange={e => setForm(p => ({ ...p, bio: e.target.value }))}
+                placeholder="Brief description of your experience, firm, and approach..."
+                rows={4}
+              />
+            </div>
+
+            <Button type="submit" disabled={loading} className="w-full bg-emerald-600 hover:bg-emerald-700 h-11">
+              {loading ? 'Submitting...' : 'Submit Application'}
+            </Button>
+          </form>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -52,6 +52,7 @@ import Home from './pages/Home';
 import Landing from './pages/Landing';
 import Onboarding from './pages/Onboarding';
 import TaxCalculators from './pages/TaxCalculators';
+import ConsultantApply from './pages/ConsultantApply';
 import __Layout from './Layout.jsx';
 
 
@@ -61,6 +62,7 @@ export const PAGES = {
     "Landing": Landing,
     "Onboarding": Onboarding,
     "TaxCalculators": TaxCalculators,
+    "ConsultantApply": ConsultantApply,
 }
 
 export const pagesConfig = {
