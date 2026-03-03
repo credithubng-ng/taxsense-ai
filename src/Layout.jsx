@@ -14,7 +14,17 @@ export default function Layout({ children, currentPageName }) {
   const isAdmin = user?.role === 'admin';
   const [menuOpen, setMenuOpen] = React.useState(false);
 
-  const isPublicPage = currentPageName === 'Landing';
+  const isPublicPage = currentPageName === 'Landing' || currentPageName === 'Onboarding';
+
+  React.useEffect(() => {
+    if (!isPublicPage && user === null) {
+      base44.auth.isAuthenticated().then(authenticated => {
+        if (!authenticated) {
+          window.location.href = createPageUrl('Landing');
+        }
+      });
+    }
+  }, [user, isPublicPage]);
 
   if (isPublicPage) {
     return <>{children}</>;
