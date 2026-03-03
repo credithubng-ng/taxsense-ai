@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertCircle, MessageSquare, Calendar, User } from 'lucide-react';
+import { AlertCircle, MessageSquare, Calendar, User, Users, CheckCircle, XCircle, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function AdminDashboard() {
   const [user, setUser] = useState(null);
+  const [activeTab, setActiveTab] = useState('conversations');
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [adminNotes, setAdminNotes] = useState('');
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     loadUser();
@@ -53,6 +55,18 @@ export default function AdminDashboard() {
     }
   };
 
+  const { data: pendingConsultants = [] } = useQuery({
+    queryKey: ['pendingConsultants'],
+    queryFn: () => base44.entities.Consultant.filter({ status: 'pending' }, '-created_date'),
+    enabled: !!user,
+  });
+
+  const handleConsultantAction = async (consultantId, status) => {
+    await base44.entities.Consultant.update(consultantId, { status });
+    queryClient.invalidateQueries({ queryKey: ['pendingConsultants'] });
+    toast.success(`Consultant ${status === 'approved' ? 'approved' : 'rejected'}`);
+  };
+
   const riskColors = {
     side_income: 'bg-yellow-100 text-yellow-800',
     freelancing: 'bg-blue-100 text-blue-800',
@@ -69,17 +83,97 @@ export default function AdminDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-slate-900">Admin Dashboard</h1>
-          <p className="text-slate-600 mt-1">Review flagged conversations and risk signals</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 text-amber-500" />
-          <span className="text-sm font-medium text-slate-700">
-            {flaggedConversations.length} Flagged Cases
-          </span>
+          <p className="text-slate-600 mt-1">Manage conversations and consultant applications</p>
         </div>
       </div>
 
-      {isLoading ? (
+      {/* Tabs */}
+      <div className="flex gap-2 border-b border-slate-200">
+        <button
+          onClick={() => setActiveTab('conversations')}
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === 'conversations' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <AlertCircle className="w-4 h-4" />
+          Flagged Cases
+          {flaggedConversations.length > 0 && (
+            <span className="bg-amber-100 text-amber-700 text-xs px-1.5 py-0.5 rounded-full">{flaggedConversations.length}</span>
+          )}
+        </button>
+        <button
+          onClick={() => setActiveTab('consultants')}
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === 'consultants' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          Consultant Applications
+          {pendingConsultants.length > 0 && (
+            <span className="bg-blue-100 text-blue-700 text-xs px-1.5 py-0.5 rounded-full">{pendingConsultants.length}</span>
+          )}
+        </button>
+      </div>
+
+      {activeTab === 'consultants' && (
+        <div className="space-y-4">
+          {pendingConsultants.length === 0 ? (
+            <Card>
+              <CardContent className="text-center py-12">
+                <Users className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-slate-900 mb-2">No Pending Applications</h3>
+                <p className="text-slate-600">All consultant applications have been reviewed.</p>
+              </CardContent>
+            </Card>
+          ) : (
+            pendingConsultants.map(c => (
+              <Card key={c.id} className="p-5">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="space-y-2 flex-1">
+                    <div className="flex items-center gap-3">
+                      <h3 className="text-lg font-semibold text-slate-900">{c.full_name}</h3>
+                      <Badge variant="outline" className="text-xs">Pending</Badge>
+                    </div>
+                    <div className="flex flex-wrap gap-3 text-sm text-slate-600">
+                      <span>{c.email}</span>
+                      <span>•</span>
+                      <span>{c.phone}</span>
+                      {c.location && <><span>•</span><span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{c.location}</span></>}
+                    </div>
+                    {c.certifications && <p className="text-sm text-slate-600"><strong>Certs:</strong> {c.certifications}</p>}
+                    {c.years_experience > 0 && <p className="text-sm text-slate-600"><strong>Experience:</strong> {c.years_experience} years</p>}
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {(c.specializations || []).map(s => (
+                        <Badge key={s} variant="secondary" className="text-xs bg-emerald-50 text-emerald-700">{s}</Badge>
+                      ))}
+                    </div>
+                    <p className="text-sm text-slate-600 mt-2">{c.bio}</p>
+                  </div>
+                  <div className="flex gap-2 sm:flex-col">
+                    <Button
+                      onClick={() => handleConsultantAction(c.id, 'approved')}
+                      className="bg-emerald-600 hover:bg-emerald-700 flex items-center gap-1"
+                      size="sm"
+                    >
+                      <CheckCircle className="w-4 h-4" /> Approve
+                    </Button>
+                    <Button
+                      onClick={() => handleConsultantAction(c.id, 'rejected')}
+                      variant="outline"
+                      className="border-red-300 text-red-600 hover:bg-red-50 flex items-center gap-1"
+                      size="sm"
+                    >
+                      <XCircle className="w-4 h-4" /> Reject
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            ))
+          )}
+        </div>
+      )}
+
+      {activeTab === 'conversations' && isLoading ? (
         <div className="text-center py-12">
           <p className="text-slate-500">Loading flagged conversations...</p>
         </div>
