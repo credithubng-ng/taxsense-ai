@@ -103,7 +103,7 @@ export default function SelfAssessmentCalculator() {
       {/* Allowable Deductions */}
       <div>
         <p className="text-sm font-semibold text-slate-700 mb-1">Allowable Deductions (annual)</p>
-        <p className="text-xs text-slate-500 mb-3">Under NTA 2025, approved pension, NHIS, NHF, rent relief (lower of ₦500,000 or 20% of rent paid), and life insurance premiums reduce your taxable income.</p>
+        <p className="text-xs text-slate-500 mb-3">Under NTA 2025, approved deductions include pension, NHIS, NHF, rent relief, life insurance, mortgage interest, and gratuity received.</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
             { label: "Pension (CPS / VAC)", value: pension, set: setPension },
@@ -111,6 +111,8 @@ export default function SelfAssessmentCalculator() {
             { label: "NHF Contributions", value: nhf, set: setNhf },
             { label: "Annual Rent Paid", value: rent, set: setRent, hint: "Relief = lower of ₦500k or 20% of rent" },
             { label: "Life Insurance Premiums", value: lifeInsurance, set: setLifeInsurance },
+            { label: "Mortgage Interest Paid", value: mortgageInterest, set: setMortgageInterest, hint: "Interest on owner-occupied property loan" },
+            { label: "Gratuity Received", value: gratuity, set: setGratuity, hint: "Fully exempt — deducted from gross income" },
           ].map(({ label, value, set, hint }) => (
             <div key={label} className="space-y-1">
             <Label className="text-xs">{label}</Label>
