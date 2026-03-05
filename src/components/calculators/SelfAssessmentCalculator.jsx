@@ -46,6 +46,8 @@ export default function SelfAssessmentCalculator() {
   const [nhf, setNhf] = useState('');
   const [rent, setRent] = useState('');
   const [lifeInsurance, setLifeInsurance] = useState('');
+  const [mortgageInterest, setMortgageInterest] = useState('');
+  const [gratuity, setGratuity] = useState('');
   const [payeAlreadyPaid, setPayeAlreadyPaid] = useState('');
 
   const totalGross = useMemo(() =>
