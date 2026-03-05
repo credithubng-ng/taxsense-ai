@@ -6,9 +6,10 @@ import { base44 } from '@/api/base44Client';
 
 export default function Layout({ children, currentPageName }) {
   const [user, setUser] = React.useState(null);
+  const [authChecked, setAuthChecked] = React.useState(false);
 
   React.useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => setUser(null));
+    base44.auth.me().then(u => { setUser(u); setAuthChecked(true); }).catch(() => { setUser(null); setAuthChecked(true); });
   }, []);
 
   const isAdmin = user?.role === 'admin';
@@ -17,14 +18,11 @@ export default function Layout({ children, currentPageName }) {
   const isPublicPage = currentPageName === 'Landing' || currentPageName === 'Onboarding';
 
   React.useEffect(() => {
-    if (!isPublicPage && user === null) {
-      base44.auth.isAuthenticated().then(authenticated => {
-        if (!authenticated) {
-          window.location.href = createPageUrl('Landing');
-        }
-      });
+    if (!authChecked || isPublicPage) return;
+    if (!user) {
+      window.location.href = createPageUrl('Landing');
     }
-  }, [user, isPublicPage]);
+  }, [authChecked, user, isPublicPage]);
 
   if (isPublicPage) {
     return <>{children}</>;
