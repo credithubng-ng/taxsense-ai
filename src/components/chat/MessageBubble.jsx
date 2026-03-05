@@ -63,17 +63,16 @@ export default function MessageBubble({ message }) {
   const isUser = message.role === 'user';
   
   return (
-    <div className={cn("flex gap-3", isUser ? "justify-end" : "justify-start")}>
+    <div className={cn("flex gap-4", isUser ? "justify-end" : "justify-start")}>
       {!isUser && (
-        <div className="h-8 w-8 rounded-lg bg-emerald-100 flex items-center justify-center mt-0.5">
+        <div className="h-8 w-8 rounded-xl bg-emerald-100 flex items-center justify-center mt-0.5 shrink-0">
           <div className="h-2 w-2 rounded-full bg-emerald-600" />
         </div>
       )}
-      <div className={cn("max-w-[85%]", isUser && "flex flex-col items-end")}>
+      <div className={cn("max-w-[80%]", isUser ? "flex flex-col items-end" : "flex-1")}>
         {message.content && (
           <div className={cn(
-            "rounded-2xl px-4 py-3",
-            isUser ? "bg-emerald-600 text-white" : "bg-white border border-slate-200"
+            isUser ? "bg-slate-100 text-slate-900 rounded-2xl px-4 py-3" : "text-slate-900"
           )}>
             {isUser ? (
               <p className="text-sm leading-relaxed">{message.content}</p>
