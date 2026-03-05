@@ -109,11 +109,12 @@ export default function SelfAssessmentCalculator() {
             { label: "Life Insurance Premiums", value: lifeInsurance, set: setLifeInsurance },
           ].map(({ label, value, set, hint }) => (
             <div key={label} className="space-y-1">
-              <Label className="text-xs">{label}</Label>
-              <div className="relative">
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
-                <Input className="pl-7 h-9" placeholder="0.00" value={value} onChange={e => set(fmtInput(e.target.value))} />
-              </div>
+            <Label className="text-xs">{label}</Label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+              <Input className="pl-7 h-9" placeholder="0.00" value={value} onChange={e => set(fmtInput(e.target.value))} />
+            </div>
+            {hint && <p className="text-xs text-slate-400">{hint}</p>}
             </div>
           ))}
         </div>
