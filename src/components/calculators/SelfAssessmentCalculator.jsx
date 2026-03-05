@@ -57,8 +57,11 @@ export default function SelfAssessmentCalculator() {
     const p = parseFloat(pension.replace(/,/g, '')) || 0;
     const n = parseFloat(nhis.replace(/,/g, '')) || 0;
     const h = parseFloat(nhf.replace(/,/g, '')) || 0;
-    return p + n + h;
-  }, [pension, nhis, nhf]);
+    const r = parseFloat(rent.replace(/,/g, '')) || 0;
+    const rentRelief = Math.min(r * 0.20, 500000);
+    const li = parseFloat(lifeInsurance.replace(/,/g, '')) || 0;
+    return p + n + h + rentRelief + li;
+  }, [pension, nhis, nhf, rent, lifeInsurance]);
 
   const taxableIncome = Math.max(0, totalGross - totalDeductions);
   const { tax: grossTax, breakdown } = useMemo(() => calcPAYE(taxableIncome), [taxableIncome]);
