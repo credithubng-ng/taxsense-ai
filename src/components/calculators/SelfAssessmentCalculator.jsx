@@ -256,7 +256,11 @@ export default function SelfAssessmentCalculator() {
 
       <div className="flex gap-2 bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
-        <p>Based on <strong>NTA 2025</strong>. Self-assessment applies to individuals with income beyond PAYE (side income, rental, business, etc.). CRA is abolished — only approved deductions (pension, NHIS, NHF) reduce taxable income. File by 31 March each year with the NRS.</p>
+        <div className="space-y-1">
+          <p><strong>NTA 2025 — Allowable Deductions (Section 30):</strong> Pension (CPS), NHIS, NHF, rent relief (20% of rent, max ₦500k), life insurance/annuity premiums, and mortgage interest on owner-occupied property.</p>
+          <p><strong>Exempt items:</strong> Gratuity received under the Pension Reform Act is fully exempt and excluded from assessable income. The Consolidated Relief Allowance (CRA) has been abolished.</p>
+          <p>Self-assessment applies to individuals with income beyond PAYE. File annually by <strong>31 March</strong> with the Nigeria Revenue Service (NRS).</p>
+        </div>
       </div>
     </div>
   );
