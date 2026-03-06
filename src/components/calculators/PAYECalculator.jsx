@@ -114,6 +114,14 @@ export default function PAYECalculator() {
           </div>
           <div className="space-y-3">
             <div className="space-y-1">
+              <Label className="text-xs">Annual Rent Paid <span className="text-slate-400 font-normal">(optional)</span></Label>
+              <div className="relative max-w-xs">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9" placeholder="0.00" value={rent} onChange={e => setRent(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-emerald-600 font-medium">Relief = 20% of rent paid, capped at ₦500,000 — applied automatically.</p>
+            </div>
+            <div className="space-y-1">
               <Label className="text-xs">Voluntary Pension Contribution <span className="text-slate-400 font-normal">(monthly, optional)</span></Label>
               <div className="relative max-w-xs">
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
