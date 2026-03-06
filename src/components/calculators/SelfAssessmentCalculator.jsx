@@ -11,10 +11,10 @@ const fmtInput = (val) => { const num = val.replace(/,/g, '').replace(/[^0-9.]/g
 const TAX_BANDS = [
   { label: "First ₦800,000", min: 0, max: 800000, rate: 0 },
   { label: "Next ₦2,200,000", min: 800000, max: 3000000, rate: 0.15 },
-  { label: "Next ₦9,000,000", min: 3000000, max: 12000000, rate: 0.18 },
-  { label: "Next ₦13,000,000", min: 12000000, max: 25000000, rate: 0.21 },
-  { label: "Next ₦37,500,000", min: 25000000, max: 62500000, rate: 0.24 },
-  { label: "Above ₦62,500,000", min: 62500000, max: Infinity, rate: 0.25 },
+  { label: "Next ₦3,000,000", min: 3000000, max: 6000000, rate: 0.18 },
+  { label: "Next ₦6,000,000", min: 6000000, max: 12000000, rate: 0.21 },
+  { label: "Next ₦18,000,000", min: 12000000, max: 30000000, rate: 0.24 },
+  { label: "Above ₦30,000,000", min: 30000000, max: Infinity, rate: 0.25 },
 ];
 
 function calcPAYE(annual) {
