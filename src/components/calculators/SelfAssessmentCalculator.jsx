@@ -114,28 +114,87 @@ export default function SelfAssessmentCalculator() {
       </div>
 
       {/* Allowable Deductions */}
-      <div>
-        <p className="text-sm font-semibold text-slate-700 mb-1">Allowable Deductions (annual)</p>
-        <p className="text-xs text-slate-500 mb-3">Under NTA 2025, approved deductions include pension, NHIS, NHF, rent relief, life insurance, mortgage interest, and gratuity received.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            { label: "Pension (CPS / VAC)", value: pension, set: setPension },
-            { label: "NHIS Contributions", value: nhis, set: setNhis },
-            { label: "NHF Contributions", value: nhf, set: setNhf },
-            { label: "Annual Rent Paid", value: rent, set: setRent, hint: "Relief = lower of ₦500k or 20% of rent" },
-            { label: "Life Insurance Premiums", value: lifeInsurance, set: setLifeInsurance },
-            { label: "Mortgage Interest Paid", value: mortgageInterest, set: setMortgageInterest, hint: "Interest on owner-occupied property loan" },
-            { label: "Gratuity Received", value: gratuity, set: setGratuity, hint: "Fully exempt — deducted from gross income" },
-          ].map(({ label, value, set, hint }) => (
-            <div key={label} className="space-y-1">
-            <Label className="text-xs">{label}</Label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
-              <Input className="pl-7 h-9" placeholder="0.00" value={value} onChange={e => set(fmtInput(e.target.value))} />
+      <div className="space-y-4">
+        <div>
+          <p className="text-sm font-semibold text-slate-700 mb-0.5">Allowable Reliefs & Deductions (annual)</p>
+          <p className="text-xs text-slate-500">Enter amounts for any relief that applies to you. All amounts should be the total for the full year.</p>
+        </div>
+
+        {/* Statutory Contributions */}
+        <div className="rounded-lg border border-slate-200 p-4 space-y-3 bg-slate-50">
+          <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Statutory Contributions</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Pension Contributions (CPS / VAC)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9 bg-white" placeholder="0.00" value={pension} onChange={e => setPension(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-slate-400">Mandatory CPS (8% of gross) + any voluntary top-up contributions</p>
             </div>
-            {hint && <p className="text-xs text-slate-400">{hint}</p>}
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">NHIS Contributions</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9 bg-white" placeholder="0.00" value={nhis} onChange={e => setNhis(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-slate-400">National Health Insurance Scheme premiums paid in the year</p>
             </div>
-          ))}
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">NHF Contributions</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9 bg-white" placeholder="0.00" value={nhf} onChange={e => setNhf(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-slate-400">National Housing Fund contributions (2.5% of basic salary)</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Housing Reliefs */}
+        <div className="rounded-lg border border-slate-200 p-4 space-y-3 bg-slate-50">
+          <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Housing Reliefs</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Annual Rent Paid</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9 bg-white" placeholder="0.00" value={rent} onChange={e => setRent(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-emerald-600 font-medium">Relief = 20% of rent paid, capped at ₦500,000 — calculator applies this automatically</p>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Mortgage Interest Paid</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9 bg-white" placeholder="0.00" value={mortgageInterest} onChange={e => setMortgageInterest(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-slate-400">Interest portion only (not capital repayment) on loan for your own home</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Insurance & Other Reliefs */}
+        <div className="rounded-lg border border-slate-200 p-4 space-y-3 bg-slate-50">
+          <p className="text-xs font-semibold text-slate-600 uppercase tracking-wide">Insurance & Other Exempt Income</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Life Insurance / Annuity Premiums</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9 bg-white" placeholder="0.00" value={lifeInsurance} onChange={e => setLifeInsurance(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-slate-400">Premiums paid on qualifying life insurance or approved annuity policies</p>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs font-medium">Gratuity Received</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9 bg-white" placeholder="0.00" value={gratuity} onChange={e => setGratuity(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-purple-600 font-medium">Fully exempt — excluded from assessable income entirely (not just a deduction)</p>
+            </div>
+          </div>
         </div>
       </div>
 
