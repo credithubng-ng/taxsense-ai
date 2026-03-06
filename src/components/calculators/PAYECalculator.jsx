@@ -51,10 +51,11 @@ export default function PAYECalculator() {
   const nhf = annual * 0.025;                         // 2.5% of annual gross (NHF contribution)
 
   const voluntaryPensionAnnual = (parseFloat(voluntaryPension.replace(/,/g, '')) || 0) * 12;
+  const rentRelief = Math.min((parseFloat(rent.replace(/,/g, '')) || 0) * 0.20, 500000);
   const lifeInsuranceAnnual = parseFloat(lifeInsurance.replace(/,/g, '')) || 0;
   const mortgageInterestAnnual = parseFloat(mortgageInterest.replace(/,/g, '')) || 0;
 
-  const totalDeductions = mandatoryPension + nhis + nhf + voluntaryPensionAnnual + lifeInsuranceAnnual + mortgageInterestAnnual;
+  const totalDeductions = mandatoryPension + nhis + nhf + voluntaryPensionAnnual + rentRelief + lifeInsuranceAnnual + mortgageInterestAnnual;
   const taxableIncome = Math.max(0, annual - totalDeductions);
   const { tax, breakdown } = useMemo(() => calcPAYE(taxableIncome), [taxableIncome]);
   const monthly = tax / 12;
