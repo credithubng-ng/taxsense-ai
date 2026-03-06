@@ -34,6 +34,7 @@ export default function PAYECalculator() {
   const [gross, setGross] = useState('');
   const [frequency, setFrequency] = useState('annual');
   const [voluntaryPension, setVoluntaryPension] = useState('');
+  const [rent, setRent] = useState('');
   const [lifeInsurance, setLifeInsurance] = useState('');
   const [mortgageInterest, setMortgageInterest] = useState('');
 
