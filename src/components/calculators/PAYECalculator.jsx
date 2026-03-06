@@ -110,13 +110,31 @@ export default function PAYECalculator() {
               </div>
             ))}
           </div>
-          <div className="space-y-1">
-            <Label className="text-xs">Voluntary Pension Contribution <span className="text-slate-400 font-normal">(monthly, optional)</span></Label>
-            <div className="relative max-w-xs">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
-              <Input className="pl-7 h-9" placeholder="0.00" value={voluntaryPension} onChange={e => setVoluntaryPension(fmtInput(e.target.value))} />
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label className="text-xs">Voluntary Pension Contribution <span className="text-slate-400 font-normal">(monthly, optional)</span></Label>
+              <div className="relative max-w-xs">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9" placeholder="0.00" value={voluntaryPension} onChange={e => setVoluntaryPension(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-slate-500">Voluntary pension top-up is also tax-deductible under NTA 2025.</p>
             </div>
-            <p className="text-xs text-slate-500">Voluntary pension is also tax-deductible under NTA 2025.</p>
+            <div className="space-y-1">
+              <Label className="text-xs">Life Insurance / Annuity Premiums <span className="text-slate-400 font-normal">(annual, optional)</span></Label>
+              <div className="relative max-w-xs">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9" placeholder="0.00" value={lifeInsurance} onChange={e => setLifeInsurance(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-slate-500">Qualifying life insurance or approved annuity premiums paid in the year.</p>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Mortgage Interest Paid <span className="text-slate-400 font-normal">(annual, optional)</span></Label>
+              <div className="relative max-w-xs">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">₦</span>
+                <Input className="pl-7 h-9" placeholder="0.00" value={mortgageInterest} onChange={e => setMortgageInterest(fmtInput(e.target.value))} />
+              </div>
+              <p className="text-xs text-slate-500">Interest portion only on a loan for your owner-occupied home.</p>
+            </div>
           </div>
           <p className="text-xs text-emerald-700 mt-3 font-medium">Total deductions: {fmt(totalDeductions)} → Taxable income: {fmt(taxableIncome)}</p>
         </div>
