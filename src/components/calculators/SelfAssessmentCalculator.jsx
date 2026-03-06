@@ -55,7 +55,12 @@ export default function SelfAssessmentCalculator() {
     [incomes]
   );
 
-  const totalDeductions = useMemo(() => {
+  const gratuityVal = useMemo(() => parseFloat(gratuity.replace(/,/g, '')) || 0, [gratuity]);
+
+  // Gratuity is fully exempt — excluded from taxable gross, not a deduction
+  const assessableIncome = Math.max(0, totalGross - gratuityVal);
+
+  const deductionItems = useMemo(() => {
     const p = parseFloat(pension.replace(/,/g, '')) || 0;
     const n = parseFloat(nhis.replace(/,/g, '')) || 0;
     const h = parseFloat(nhf.replace(/,/g, '')) || 0;
@@ -63,11 +68,19 @@ export default function SelfAssessmentCalculator() {
     const rentRelief = Math.min(r * 0.20, 500000);
     const li = parseFloat(lifeInsurance.replace(/,/g, '')) || 0;
     const mi = parseFloat(mortgageInterest.replace(/,/g, '')) || 0;
-    const g = parseFloat(gratuity.replace(/,/g, '')) || 0;
-    return p + n + h + rentRelief + li + mi + g;
-  }, [pension, nhis, nhf, rent, lifeInsurance, mortgageInterest, gratuity]);
+    return [
+      { label: "Pension (CPS / Voluntary)", value: p },
+      { label: "NHIS Contributions", value: n },
+      { label: "NHF Contributions", value: h },
+      { label: `Rent Relief (20% of ₦${Number(r).toLocaleString()}, capped at ₦500k)`, value: rentRelief },
+      { label: "Life Insurance / Annuity Premiums", value: li },
+      { label: "Mortgage Interest on Owner-Occupied Property", value: mi },
+    ].filter(d => d.value > 0);
+  }, [pension, nhis, nhf, rent, lifeInsurance, mortgageInterest]);
 
-  const taxableIncome = Math.max(0, totalGross - totalDeductions);
+  const totalDeductions = useMemo(() => deductionItems.reduce((s, d) => s + d.value, 0), [deductionItems]);
+
+  const taxableIncome = Math.max(0, assessableIncome - totalDeductions);
   const { tax: grossTax, breakdown } = useMemo(() => calcPAYE(taxableIncome), [taxableIncome]);
 
   const paye = parseFloat(payeAlreadyPaid.replace(/,/g, '')) || 0;
