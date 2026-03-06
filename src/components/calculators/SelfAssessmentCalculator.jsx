@@ -155,7 +155,9 @@ export default function SelfAssessmentCalculator() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {[
               { label: "Total Gross Income", value: fmt(totalGross), color: "bg-slate-50 border-slate-200 text-slate-700" },
-              { label: "Total Deductions", value: fmt(totalDeductions), color: "bg-blue-50 border-blue-100 text-blue-700" },
+              ...(gratuityVal > 0 ? [{ label: "Less: Exempt Gratuity", value: fmt(gratuityVal), color: "bg-purple-50 border-purple-100 text-purple-700" }] : []),
+              { label: "Assessable Income", value: fmt(assessableIncome), color: "bg-slate-50 border-slate-200 text-slate-700" },
+              { label: "Total Allowable Deductions", value: fmt(totalDeductions), color: "bg-blue-50 border-blue-100 text-blue-700" },
               { label: "Taxable Income", value: fmt(taxableIncome), color: "bg-orange-50 border-orange-100 text-orange-700" },
               { label: "Total Tax Due", value: fmt(grossTax), color: "bg-red-50 border-red-100 text-red-700" },
               { label: "PAYE Paid at Source", value: fmt(paye), color: "bg-emerald-50 border-emerald-100 text-emerald-700" },
