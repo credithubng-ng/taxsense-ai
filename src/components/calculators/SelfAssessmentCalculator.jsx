@@ -172,6 +172,35 @@ export default function SelfAssessmentCalculator() {
             ))}
           </div>
 
+          {/* Deductions Breakdown */}
+          {deductionItems.length > 0 && (
+            <div>
+              <p className="text-sm font-semibold text-slate-700 mb-2">Allowable Deductions Breakdown (NTA 2025)</p>
+              <div className="border rounded-lg overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead className="bg-blue-50 text-blue-800">
+                    <tr>
+                      <th className="px-4 py-2 text-left font-semibold">Relief / Deduction</th>
+                      <th className="px-4 py-2 text-right font-semibold">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {deductionItems.map((d, i) => (
+                      <tr key={i} className="border-t border-slate-100 hover:bg-slate-50">
+                        <td className="px-4 py-2 text-slate-700">{d.label}</td>
+                        <td className="px-4 py-2 text-right font-medium text-blue-700">{fmt(d.value)}</td>
+                      </tr>
+                    ))}
+                    <tr className="border-t-2 border-slate-300 bg-slate-50 font-bold">
+                      <td className="px-4 py-2">Total Deductions</td>
+                      <td className="px-4 py-2 text-right text-blue-800">{fmt(totalDeductions)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
           {/* Tax Band Breakdown */}
           <div>
             <p className="text-sm font-semibold text-slate-700 mb-2">Tax Band Breakdown (2025 Rates)</p>
