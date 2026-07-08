@@ -1,0 +1,49 @@
+{
+  "name": "Conversation",
+  "type": "object",
+  "properties": {
+    "user_classification": {
+      "type": "string",
+      "enum": [
+        "salary_earner_only",
+        "salary_with_side_income",
+        "self_employed",
+        "trader_informal",
+        "employer_company",
+        "unclassified"
+      ],
+      "default": "unclassified",
+      "description": "User classification category"
+    },
+    "risk_signals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Detected risk signals (side_income, freelancing, crypto, rental_income, etc.)"
+    },
+    "is_flagged": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether conversation has been flagged for admin review"
+    },
+    "admin_notes": {
+      "type": "string",
+      "description": "Admin review notes"
+    },
+    "reviewed_by": {
+      "type": "string",
+      "description": "Email of admin who reviewed"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When admin reviewed"
+    },
+    "conversation_agent_id": {
+      "type": "string",
+      "description": "Agent conversation ID from Base44"
+    }
+  },
+  "required": []
+}

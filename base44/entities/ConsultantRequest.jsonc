@@ -1,0 +1,52 @@
+{
+  "name": "ConsultantRequest",
+  "type": "object",
+  "properties": {
+    "consultant_id": {
+      "type": "string",
+      "description": "ID of the consultant being requested"
+    },
+    "consultant_name": {
+      "type": "string",
+      "description": "Name of consultant (denormalized)"
+    },
+    "consultant_email": {
+      "type": "string",
+      "description": "Email of consultant (denormalized)"
+    },
+    "user_name": {
+      "type": "string",
+      "description": "Requester's full name"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Requester's email"
+    },
+    "user_phone": {
+      "type": "string",
+      "description": "Requester's phone number"
+    },
+    "message": {
+      "type": "string",
+      "description": "Description of tax issue/need"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "contacted",
+        "closed"
+      ],
+      "default": "new",
+      "description": "Request status"
+    }
+  },
+  "required": [
+    "consultant_id",
+    "consultant_name",
+    "consultant_email",
+    "user_name",
+    "user_email",
+    "message"
+  ]
+}

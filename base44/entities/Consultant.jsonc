@@ -1,0 +1,81 @@
+{
+  "name": "Consultant",
+  "type": "object",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "description": "Consultant's full name"
+    },
+    "email": {
+      "type": "string",
+      "description": "Professional email address"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Contact phone number"
+    },
+    "specializations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Personal Income Tax",
+          "Corporate Tax",
+          "VAT & Indirect Taxes",
+          "Transfer Pricing",
+          "Tax Audit & Investigation",
+          "Estate Planning",
+          "Payroll & PAYE",
+          "Customs & Excise"
+        ]
+      },
+      "description": "Areas of specialization"
+    },
+    "bio": {
+      "type": "string",
+      "description": "Professional biography"
+    },
+    "location": {
+      "type": "string",
+      "description": "State/city of practice"
+    },
+    "years_experience": {
+      "type": "number",
+      "description": "Years of experience"
+    },
+    "certifications": {
+      "type": "string",
+      "description": "Professional certifications (e.g. ICAN, CITN)"
+    },
+    "website": {
+      "type": "string",
+      "description": "Website URL"
+    },
+    "linkedin": {
+      "type": "string",
+      "description": "LinkedIn profile URL"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "default": "pending",
+      "description": "Approval status"
+    },
+    "admin_notes": {
+      "type": "string",
+      "description": "Admin review notes"
+    }
+  },
+  "required": [
+    "full_name",
+    "email",
+    "phone",
+    "specializations",
+    "bio",
+    "location"
+  ]
+}

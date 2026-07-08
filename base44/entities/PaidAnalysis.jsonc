@@ -1,0 +1,52 @@
+{
+  "name": "PaidAnalysis",
+  "type": "object",
+  "properties": {
+    "conversation_id": {
+      "type": "string",
+      "description": "Link to conversation"
+    },
+    "analysis_type": {
+      "type": "string",
+      "enum": [
+        "personal_tax_impact",
+        "compliance_status",
+        "side_income_guidance",
+        "audit_readiness"
+      ],
+      "description": "Type of paid analysis"
+    },
+    "amount_paid": {
+      "type": "number",
+      "description": "Amount in NGN"
+    },
+    "payment_reference": {
+      "type": "string",
+      "description": "Payment provider reference"
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "failed"
+      ],
+      "default": "pending",
+      "description": "Payment status"
+    },
+    "analysis_content": {
+      "type": "string",
+      "description": "The delivered analysis content"
+    },
+    "delivered_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When analysis was delivered"
+    }
+  },
+  "required": [
+    "conversation_id",
+    "analysis_type",
+    "amount_paid"
+  ]
+}
