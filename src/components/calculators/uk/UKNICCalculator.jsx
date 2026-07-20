@@ -16,20 +16,26 @@ const fmtInput = (val) => { const num = val.replace(/,/g, '').replace(/[^0-9.]/g
 export default function UKNICCalculator() {
   const [gross, setGross] = useState('');
   const [frequency, setFrequency] = useState('annual');
+  const [pension, setPension] = useState('');
 
   const annual = useMemo(() => {
     const val = parseFloat(gross.replace(/,/g, '')) || 0;
     return frequency === 'monthly' ? val * 12 : val;
   }, [gross, frequency]);
 
-  const mainBand = Math.min(Math.max(0, annual - PRIMARY_THRESHOLD), UPPER_EARNINGS_LIMIT - PRIMARY_THRESHOLD);
-  const additionalBand = Math.max(0, annual - UPPER_EARNINGS_LIMIT);
+  // Under a net pay arrangement (most workplace pensions), pension contributions
+  // reduce earnings before NIC is calculated. Under relief at source, they do not.
+  const pensionAnnual = parseFloat(pension.replace(/,/g, '')) || 0;
+  const nicableEarnings = Math.max(0, annual - pensionAnnual);
+
+  const mainBand = Math.min(Math.max(0, nicableEarnings - PRIMARY_THRESHOLD), UPPER_EARNINGS_LIMIT - PRIMARY_THRESHOLD);
+  const additionalBand = Math.max(0, nicableEarnings - UPPER_EARNINGS_LIMIT);
   const mainNI = mainBand * MAIN_RATE;
   const additionalNI = additionalBand * ADDITIONAL_RATE;
   const totalNI = mainNI + additionalNI;
   const monthly = totalNI / 12;
   const effective = annual > 0 ? (totalNI / annual) * 100 : 0;
-  const netAnnual = annual - totalNI;
+  const netAnnual = annual - pensionAnnual - totalNI;
 
   return (
     <div className="space-y-6">
@@ -53,6 +59,17 @@ export default function UKNICCalculator() {
           </div>
         </div>
       </div>
+
+      {annual > 0 && (
+        <div className="space-y-1">
+          <Label className="text-xs">Pension Contribution <span className="text-slate-400 font-normal">(annual, optional — net pay arrangement)</span></Label>
+          <div className="relative max-w-xs">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">£</span>
+            <Input className="pl-7 h-9" placeholder="0.00" value={pension} onChange={e => setPension(fmtInput(e.target.value))} />
+          </div>
+          <p className="text-xs text-slate-500">Under a net pay arrangement, pension contributions reduce the earnings NIC is charged on. Under relief at source, NIC is unchanged.</p>
+        </div>
+      )}
 
       {annual > 0 && (
         <>
@@ -85,7 +102,7 @@ export default function UKNICCalculator() {
                 <tbody>
                   <tr className="border-t border-slate-100 hover:bg-slate-50">
                     <td className="px-4 py-2 text-slate-700">Below Primary Threshold</td>
-                    <td className="px-4 py-2 text-right text-slate-600">{fmt(Math.min(annual, PRIMARY_THRESHOLD))}</td>
+                    <td className="px-4 py-2 text-right text-slate-600">{fmt(Math.min(nicableEarnings, PRIMARY_THRESHOLD))}</td>
                     <td className="px-4 py-2 text-right"><Badge variant="secondary" className="bg-emerald-100 text-emerald-700">0%</Badge></td>
                     <td className="px-4 py-2 text-right font-medium text-slate-500">£0.00</td>
                   </tr>
@@ -116,7 +133,7 @@ export default function UKNICCalculator() {
 
       <div className="flex gap-2 bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
-        <p>Based on <strong>HMRC Class 1 employee NICs for 2025/26</strong>. No contributions below the Primary Threshold (£12,570/yr). 8% on earnings between £12,570 and £50,270, then 2% above £50,270. Employer contributions are not included.</p>
+        <p>Based on <strong>HMRC Class 1 employee NICs for 2025/26</strong>. No contributions below the Primary Threshold (£12,570/yr). 8% on earnings between £12,570 and £50,270, then 2% above £50,270. Pension contributions under a net pay arrangement reduce NICable earnings (relief at source does not). Employer contributions are not included.</p>
       </div>
     </div>
   );

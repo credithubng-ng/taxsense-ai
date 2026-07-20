@@ -49,14 +49,17 @@ export default function UKIncomeTaxCalculator() {
     return Math.max(0, PA - (annual - 100000) / 2);
   }, [annual]);
 
-  const pensionAnnual = parseFloat(pension.replace(/,/g, '')) || 0;
-  // Pension relief reduces taxable income (relief at source / net pay arrangement)
-  const taxableIncome = Math.max(0, annual - adjustedPA - pensionAnnual);
+  const pensionInput = parseFloat(pension.replace(/,/g, '')) || 0;
+  // UK law: pension tax relief is capped at the lower of relevant earnings or the Annual Allowance (£60,000 for 2025/26)
+  const ANNUAL_ALLOWANCE = 60000;
+  const pensionRelief = Math.min(pensionInput, annual, ANNUAL_ALLOWANCE);
+  const pensionExcess = pensionInput - pensionRelief; // relief not granted — taxed as annual allowance charge (flagged only)
+  const taxableIncome = Math.max(0, annual - adjustedPA - pensionRelief);
 
   const { tax, breakdown } = useMemo(() => calcIncomeTax(taxableIncome), [taxableIncome]);
   const monthly = tax / 12;
   const effective = annual > 0 ? (tax / annual) * 100 : 0;
-  const netAnnual = annual - tax - pensionAnnual;
+  const netAnnual = annual - tax - pensionRelief;
 
   return (
     <div className="space-y-6">
@@ -96,10 +99,13 @@ export default function UKIncomeTaxCalculator() {
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm">£</span>
                 <Input className="pl-7 h-9" placeholder="0.00" value={pension} onChange={e => setPension(fmtInput(e.target.value))} />
               </div>
-              <p className="text-xs text-slate-500">Tax-relieved pension contributions reduce your taxable income.</p>
+              <p className="text-xs text-slate-500">Tax-relieved at your marginal rate. Relief capped at the Annual Allowance (£60,000) or your earnings.</p>
             </div>
           </div>
-          <p className="text-xs text-blue-700 mt-3 font-medium">Taxable income: {fmt(taxableIncome)}</p>
+          {pensionExcess > 0 && (
+            <p className="text-xs text-amber-600 font-medium mb-1">⚠️ Contributions of {fmt(pensionExcess)} exceed the Annual Allowance — no tax relief on the excess (Annual Allowance charge may apply).</p>
+          )}
+          <p className="text-xs text-blue-700 mt-3 font-medium">Pension relief applied: {fmt(pensionRelief)} · Taxable income: {fmt(taxableIncome)}</p>
         </div>
       )}
 
@@ -155,7 +161,7 @@ export default function UKIncomeTaxCalculator() {
 
       <div className="flex gap-2 bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
-        <p>Based on <strong>HMRC rates for 2025/26</strong>. Personal Allowance is £12,570 (tapered by £1 for every £2 earned above £100,000). Basic rate 20%, higher rate 40%, additional rate 45%. National Insurance is calculated separately.</p>
+        <p>Based on <strong>HMRC rates for 2025/26</strong>. Personal Allowance is £12,570 (tapered by £1 for every £2 earned above £100,000). Basic rate 20%, higher rate 40%, additional rate 45%. Pension contributions receive tax relief at your marginal rate, capped at the lower of your relevant earnings or the <strong>Annual Allowance of £60,000</strong> (2025/26). Contributions above the allowance do not receive relief. National Insurance is calculated separately.</p>
       </div>
     </div>
   );
