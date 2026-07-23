@@ -14,6 +14,14 @@
       "type": "string",
       "description": "Email of consultant (denormalized)"
     },
+    "consultant_user_id": {
+      "type": "string",
+      "description": "User ID of the consultant assigned to the request"
+    },
+    "requester_user_id": {
+      "type": "string",
+      "description": "User ID of the customer who submitted the request"
+    },
     "user_name": {
       "type": "string",
       "description": "Requester's full name"
@@ -39,6 +47,14 @@
       ],
       "default": "new",
       "description": "Request status"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [
@@ -47,6 +63,20 @@
     "consultant_email",
     "user_name",
     "user_email",
-    "message"
-  ]
+    "message",
+    "consultant_user_id",
+    "requester_user_id"
+  ],
+  "rls": {
+    "create": false,
+    "read": {
+      "$or": [
+        { "data.requester_user_id": "{{user.id}}" },
+        { "data.consultant_user_id": "{{user.id}}" },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": false,
+    "delete": { "user_condition": { "role": "admin" } }
+  }
 }

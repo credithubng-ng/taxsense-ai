@@ -13,6 +13,8 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('conversations');
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [adminNotes, setAdminNotes] = useState('');
+  const [consultantNotes, setConsultantNotes] = useState({});
+  const [profileNotes, setProfileNotes] = useState({});
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -57,14 +59,60 @@ export default function AdminDashboard() {
 
   const { data: pendingConsultants = [] } = useQuery({
     queryKey: ['pendingConsultants'],
-    queryFn: () => base44.entities.Consultant.filter({ status: 'pending' }, '-created_date'),
+    queryFn: async () => {
+      const [applications, legacyPending, legacyApproved, profiles] = await Promise.all([
+        base44.entities.ConsultantApplication.filter({ status: 'pending' }, '-submitted_at'),
+        base44.entities.Consultant.filter({ status: 'pending' }, '-created_date'),
+        base44.entities.Consultant.filter({ status: 'approved' }, '-created_date'),
+        base44.entities.ConsultantProfile.list()
+      ]);
+      const migratedApplicationIds = new Set(profiles.map(profile => profile.application_id));
+      return [
+        ...applications.map(application => ({ ...application, _source: 'application' })),
+        ...legacyPending.map(application => ({ ...application, _source: 'legacy' })),
+        ...legacyApproved
+          .filter(application => !migratedApplicationIds.has(application.id))
+          .map(application => ({ ...application, _source: 'legacy', _needsMigration: true }))
+      ];
+    },
     enabled: !!user,
   });
 
-  const handleConsultantAction = async (consultantId, status) => {
-    await base44.entities.Consultant.update(consultantId, { status });
-    queryClient.invalidateQueries({ queryKey: ['pendingConsultants'] });
-    toast.success(`Consultant ${status === 'approved' ? 'approved' : 'rejected'}`);
+  const { data: consultantProfiles = [] } = useQuery({
+    queryKey: ['consultantProfiles'],
+    queryFn: () => base44.entities.ConsultantProfile.list('-approved_at'),
+    enabled: !!user,
+  });
+
+  const handleConsultantAction = async (consultant, status) => {
+    try {
+      await base44.functions.invoke('reviewConsultantApplication', {
+        applicationId: consultant.id,
+        decision: status,
+        source: consultant._source,
+        notes: consultantNotes[consultant.id] || ''
+      });
+      queryClient.invalidateQueries({ queryKey: ['pendingConsultants'] });
+      setConsultantNotes(current => ({ ...current, [consultant.id]: '' }));
+      toast.success(status === 'approved' ? 'Consultant access approved' : 'Application rejected');
+    } catch (error) {
+      toast.error(error?.response?.data?.error || error?.message || 'Unable to review application');
+    }
+  };
+
+  const handleProfileStatus = async (profile, status) => {
+    try {
+      await base44.functions.invoke('setConsultantProfileStatus', {
+        profileId: profile.id,
+        status,
+        reason: profileNotes[profile.id] || ''
+      });
+      queryClient.invalidateQueries({ queryKey: ['consultantProfiles'] });
+      setProfileNotes(current => ({ ...current, [profile.id]: '' }));
+      toast.success(status === 'active' ? 'Consultant access restored' : 'Consultant access suspended');
+    } catch (error) {
+      toast.error(error?.response?.data?.error || error?.message || 'Unable to update consultant access');
+    }
   };
 
   const riskColors = {
@@ -113,6 +161,18 @@ export default function AdminDashboard() {
             <span className="bg-blue-100 text-blue-700 text-xs px-1.5 py-0.5 rounded-full">{pendingConsultants.length}</span>
           )}
         </button>
+        <button
+          onClick={() => setActiveTab('profiles')}
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === 'profiles' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <CheckCircle className="w-4 h-4" />
+          Approved Consultants
+          {consultantProfiles.length > 0 && (
+            <span className="bg-slate-100 text-slate-700 text-xs px-1.5 py-0.5 rounded-full">{consultantProfiles.length}</span>
+          )}
+        </button>
       </div>
 
       {activeTab === 'consultants' && (
@@ -132,10 +192,10 @@ export default function AdminDashboard() {
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center gap-3">
                       <h3 className="text-lg font-semibold text-slate-900">{c.full_name}</h3>
-                      <Badge variant="outline" className="text-xs">Pending</Badge>
+                      <Badge variant="outline" className="text-xs">{c._needsMigration ? 'Legacy approved profile' : 'Pending'}</Badge>
                     </div>
                     <div className="flex flex-wrap gap-3 text-sm text-slate-600">
-                      <span>{c.email}</span>
+                      <span>{c.professional_email || c.email}</span>
                       <span>•</span>
                       <span>{c.phone}</span>
                       {c.location && <><span>•</span><span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{c.location}</span></>}
@@ -148,17 +208,26 @@ export default function AdminDashboard() {
                       ))}
                     </div>
                     <p className="text-sm text-slate-600 mt-2">{c.bio}</p>
+                    <label className="block pt-2 text-sm font-medium text-slate-700">
+                      Review notes
+                      <Textarea
+                        value={consultantNotes[c.id] || ''}
+                        onChange={event => setConsultantNotes(current => ({ ...current, [c.id]: event.target.value }))}
+                        placeholder="Record verification performed or the reason for the decision"
+                        className="mt-2 rounded-none border-2 border-slate-600"
+                      />
+                    </label>
                   </div>
                   <div className="flex gap-2 sm:flex-col">
                     <Button
-                      onClick={() => handleConsultantAction(c.id, 'approved')}
+                      onClick={() => handleConsultantAction(c, 'approved')}
                       className="bg-emerald-600 hover:bg-emerald-700 flex items-center gap-1"
                       size="sm"
                     >
-                      <CheckCircle className="w-4 h-4" /> Approve
+                      <CheckCircle className="w-4 h-4" /> {c._needsMigration ? 'Publish securely' : 'Approve'}
                     </Button>
                     <Button
-                      onClick={() => handleConsultantAction(c.id, 'rejected')}
+                      onClick={() => handleConsultantAction(c, 'rejected')}
                       variant="outline"
                       className="border-red-300 text-red-600 hover:bg-red-50 flex items-center gap-1"
                       size="sm"
@@ -170,6 +239,45 @@ export default function AdminDashboard() {
               </Card>
             ))
           )}
+        </div>
+      )}
+
+      {activeTab === 'profiles' && (
+        <div className="space-y-4">
+          {consultantProfiles.length === 0 ? (
+            <Card><CardContent className="py-12 text-center"><p className="text-slate-600">There are no securely published consultant profiles.</p></CardContent></Card>
+          ) : consultantProfiles.map(profile => (
+            <Card key={profile.id} className="rounded-none p-5">
+              <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h3 className="text-lg font-semibold">{profile.full_name}</h3>
+                    <Badge className={profile.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>{profile.status}</Badge>
+                  </div>
+                  <p className="mt-2 text-sm text-slate-600">{profile.location} · {profile.certifications || 'No certifications listed'}</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-600">{profile.bio}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">
+                    Access decision reason
+                    <Textarea
+                      value={profileNotes[profile.id] || ''}
+                      onChange={event => setProfileNotes(current => ({ ...current, [profile.id]: event.target.value }))}
+                      className="mt-2 rounded-none border-2 border-slate-600"
+                      placeholder="Required when suspending access"
+                    />
+                  </label>
+                  <Button
+                    onClick={() => handleProfileStatus(profile, profile.status === 'active' ? 'suspended' : 'active')}
+                    variant={profile.status === 'active' ? 'outline' : 'default'}
+                    className={`mt-3 w-full rounded-none ${profile.status === 'active' ? 'border-red-600 text-red-700 hover:bg-red-50' : 'bg-emerald-700 hover:bg-emerald-800'}`}
+                  >
+                    {profile.status === 'active' ? 'Suspend consultant access' : 'Restore consultant access'}
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          ))}
         </div>
       )}
 

@@ -23,25 +23,19 @@ export default function ConsultantRequestModal({ consultant, onClose }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    // Save request record
-    await base44.entities.ConsultantRequest.create({
-      consultant_id: consultant.id,
-      consultant_name: consultant.full_name,
-      consultant_email: consultant.email,
-      ...form,
-      status: 'new'
-    });
-    // Send email to consultant
-    await base44.functions.invoke('notifyConsultant', {
-      consultantEmail: consultant.email,
-      consultantName: consultant.full_name,
-      userName: form.user_name,
-      userEmail: form.user_email,
-      userPhone: form.user_phone,
-      message: form.message
-    });
-    setSent(true);
-    setLoading(false);
+    try {
+      await base44.functions.invoke('createConsultantRequest', {
+        consultantId: consultant.id,
+        user_name: form.user_name,
+        user_phone: form.user_phone,
+        message: form.message
+      });
+      setSent(true);
+    } catch (error) {
+      toast.error(error?.response?.data?.error || error?.message || 'Unable to send request');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -71,7 +65,7 @@ export default function ConsultantRequestModal({ consultant, onClose }) {
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Your Email *</label>
-              <Input required type="email" value={form.user_email} onChange={e => setForm(p => ({ ...p, user_email: e.target.value }))} placeholder="your@email.com" />
+              <Input required readOnly type="email" value={form.user_email} className="bg-slate-100" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Phone Number</label>

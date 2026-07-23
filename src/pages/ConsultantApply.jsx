@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 
 const SPECIALIZATIONS = [
   "Personal Income Tax",
@@ -34,6 +35,14 @@ export default function ConsultantApply() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const { data: applications = [] } = useQuery({
+    queryKey: ['myConsultantApplications'],
+    queryFn: () => base44.entities.ConsultantApplication.list('-submitted_at')
+  });
+  const activeApplication = applications.find(application =>
+    application.status === 'pending' || application.status === 'approved'
+  );
 
   const toggleSpec = (spec) => {
     setForm(prev => ({
@@ -48,16 +57,18 @@ export default function ConsultantApply() {
     e.preventDefault();
     if (form.specializations.length === 0) return alert('Please select at least one specialization.');
     setLoading(true);
-    await base44.entities.Consultant.create({
-      ...form,
-      years_experience: Number(form.years_experience),
-      status: 'pending'
-    });
-    setSubmitted(true);
-    setLoading(false);
+    setError('');
+    try {
+      await base44.functions.invoke('submitConsultantApplication', form);
+      setSubmitted(true);
+    } catch (submitError) {
+      setError(submitError?.response?.data?.error || submitError?.message || 'We could not submit your application.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  if (submitted) {
+  if (submitted || activeApplication?.status === 'pending') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-6">
         <Card className="max-w-md w-full p-8 text-center">
@@ -66,11 +77,24 @@ export default function ConsultantApply() {
           </div>
           <h2 className="text-2xl font-bold text-slate-900 mb-2">Application Submitted!</h2>
           <p className="text-slate-600 mb-6">
-            Thank you for applying. Our team will review your profile and get back to you within 2–3 business days.
+            Thank you for applying. Your application is pending administrator review. We will contact you when a decision has been made.
           </p>
           <Link to={createPageUrl('Landing')}>
             <Button variant="outline" className="w-full">Back to Home</Button>
           </Link>
+        </Card>
+      </div>
+    );
+  }
+
+  if (activeApplication?.status === 'approved') {
+    return (
+      <div className="min-h-screen bg-[#f3f2f1] flex items-center justify-center p-6">
+        <Card className="max-w-lg w-full rounded-none border-t-[10px] border-[#00703c] p-8">
+          <CheckCircle className="h-10 w-10 text-[#00703c]" />
+          <h2 className="mt-5 text-3xl font-bold">Your consultant access is approved</h2>
+          <p className="mt-4 text-lg">Your public profile and assigned consultation requests are available in your consultant workspace.</p>
+          <Link to={createPageUrl('ConsultantWorkspace')} className="premium-button mt-7">Open consultant workspace</Link>
         </Card>
       </div>
     );
@@ -91,6 +115,12 @@ export default function ConsultantApply() {
 
         <Card className="p-6">
           <form onSubmit={handleSubmit} className="space-y-5">
+            {error && (
+              <div className="border-l-[5px] border-[#d4351c] bg-[#f3f2f1] p-4" role="alert">
+                <strong>There is a problem</strong>
+                <p className="mt-1">{error}</p>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>

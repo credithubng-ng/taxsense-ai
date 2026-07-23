@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import {
-  ArrowLeft, Bot, Calculator, ChevronDown, LayoutDashboard, Loader2,
+  ArrowLeft, Bot, BriefcaseBusiness, Calculator, ChevronDown, LayoutDashboard, Loader2,
   LogOut, Menu, MessageSquare, ShieldAlert, ShieldCheck, Users, X
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -54,10 +54,24 @@ export default function Layout({ children, currentPageName }) {
   const [user, setUser] = React.useState(null);
   const [authChecked, setAuthChecked] = React.useState(false);
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [hasConsultantAccess, setHasConsultantAccess] = React.useState(false);
   const [country, setCountry] = useCountry();
 
   React.useEffect(() => {
-    base44.auth.me().then(u => { setUser(u); setAuthChecked(true); }).catch(() => { setUser(null); setAuthChecked(true); });
+    base44.auth.me()
+      .then(async u => {
+        setUser(u);
+        if (u.role !== 'admin') {
+          try {
+            const workspace = await base44.functions.invoke('getConsultantWorkspace');
+            setHasConsultantAccess(Boolean(workspace?.hasAccess));
+          } catch {
+            setHasConsultantAccess(false);
+          }
+        }
+        setAuthChecked(true);
+      })
+      .catch(() => { setUser(null); setAuthChecked(true); });
   }, []);
 
   const isAdmin = user?.role === 'admin';
@@ -88,7 +102,11 @@ export default function Layout({ children, currentPageName }) {
     return <AdminShell user={user}>{children}</AdminShell>;
   }
 
-  const navItems = isAdmin ? [...NAV_ITEMS, { page: 'AdminDashboard', label: 'Administration', icon: LayoutDashboard }] : NAV_ITEMS;
+  const navItems = [
+    ...NAV_ITEMS,
+    ...(hasConsultantAccess ? [{ page: 'ConsultantWorkspace', label: 'Consultant workspace', icon: BriefcaseBusiness }] : []),
+    ...(isAdmin ? [{ page: 'AdminDashboard', label: 'Administration', icon: LayoutDashboard }] : [])
+  ];
 
   return (
     <div className="min-h-screen bg-white">

@@ -17,7 +17,7 @@ export default function ConsultantDirectory() {
 
   const { data: consultants = [] } = useQuery({
     queryKey: ['consultants'],
-    queryFn: () => base44.entities.Consultant.filter({ status: 'approved' }, '-created_date'),
+    queryFn: () => base44.entities.ConsultantProfile.filter({ status: 'active' }, '-approved_at'),
   });
 
   const allSpecs = ['All', ...Array.from(new Set(consultants.flatMap(c => c.specializations || [])))];

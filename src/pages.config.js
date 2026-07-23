@@ -51,6 +51,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import Auth from './pages/Auth';
 import ConsultantApply from './pages/ConsultantApply';
 import ConsultantDirectory from './pages/ConsultantDirectory';
+import ConsultantWorkspace from './pages/ConsultantWorkspace';
 import Landing from './pages/Landing';
 import Onboarding from './pages/Onboarding';
 import TaxCalculators from './pages/TaxCalculators';
@@ -63,6 +64,7 @@ export const PAGES = {
     "Auth": Auth,
     "ConsultantApply": ConsultantApply,
     "ConsultantDirectory": ConsultantDirectory,
+    "ConsultantWorkspace": ConsultantWorkspace,
     "Landing": Landing,
     "Onboarding": Onboarding,
     "TaxCalculators": TaxCalculators,

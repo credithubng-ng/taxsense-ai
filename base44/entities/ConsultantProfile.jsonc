@@ -1,0 +1,69 @@
+{
+  "name": "ConsultantProfile",
+  "type": "object",
+  "properties": {
+    "consultant_user_id": {
+      "type": "string",
+      "rls": {
+        "read": {
+          "$or": [
+            { "data.consultant_user_id": "{{user.id}}" },
+            { "user_condition": { "role": "admin" } }
+          ]
+        },
+        "write": { "user_condition": { "role": "admin" } }
+      }
+    },
+    "application_id": {
+      "type": "string",
+      "rls": {
+        "read": { "user_condition": { "role": "admin" } },
+        "write": { "user_condition": { "role": "admin" } }
+      }
+    },
+    "contact_email": {
+      "type": "string",
+      "rls": {
+        "read": { "user_condition": { "role": "admin" } },
+        "write": { "user_condition": { "role": "admin" } }
+      }
+    },
+    "full_name": { "type": "string", "maxLength": 160 },
+    "location": { "type": "string", "maxLength": 160 },
+    "years_experience": { "type": "number", "minimum": 0, "maximum": 80 },
+    "certifications": { "type": "string", "maxLength": 500 },
+    "website": { "type": "string", "maxLength": 500 },
+    "linkedin": { "type": "string", "maxLength": 500 },
+    "bio": { "type": "string", "maxLength": 3000 },
+    "specializations": { "type": "array", "items": { "type": "string" } },
+    "status": {
+      "type": "string",
+      "enum": ["active", "suspended", "archived"],
+      "default": "active"
+    },
+    "approved_at": { "type": "string", "format": "date-time" },
+    "approved_by": {
+      "type": "string",
+      "rls": {
+        "read": { "user_condition": { "role": "admin" } },
+        "write": { "user_condition": { "role": "admin" } }
+      }
+    }
+  },
+  "required": [
+    "consultant_user_id", "contact_email", "full_name", "location", "specializations",
+    "bio", "status", "approved_at"
+  ],
+  "rls": {
+    "create": false,
+    "read": {
+      "$or": [
+        { "data.status": "active" },
+        { "data.consultant_user_id": "{{user.id}}" },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": false,
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

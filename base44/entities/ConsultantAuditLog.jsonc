@@ -1,0 +1,19 @@
+{
+  "name": "ConsultantAuditLog",
+  "type": "object",
+  "properties": {
+    "application_id": { "type": "string" },
+    "profile_id": { "type": "string" },
+    "action": { "type": "string" },
+    "actor_email": { "type": "string" },
+    "reason": { "type": "string", "maxLength": 3000 },
+    "occurred_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["action", "actor_email", "occurred_at"],
+  "rls": {
+    "create": false,
+    "read": { "user_condition": { "role": "admin" } },
+    "update": false,
+    "delete": false
+  }
+}
