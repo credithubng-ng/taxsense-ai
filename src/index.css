@@ -1,48 +1,46 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 42 38% 97%;
-    --foreground: 166 38% 11%;
+    --background: 0 0% 100%;
+    --foreground: 180 5% 5%;
     --card: 0 0% 100%;
-    --card-foreground: 166 38% 11%;
+    --card-foreground: 180 5% 5%;
     --popover: 0 0% 100%;
-    --popover-foreground: 166 38% 11%;
-    --primary: 160 64% 16%;
-    --primary-foreground: 43 55% 96%;
-    --secondary: 42 29% 92%;
-    --secondary-foreground: 166 38% 11%;
-    --muted: 42 24% 93%;
-    --muted-foreground: 160 9% 40%;
-    --accent: 151 30% 89%;
-    --accent-foreground: 160 64% 16%;
-    --destructive: 0 68% 48%;
+    --popover-foreground: 180 5% 5%;
+    --primary: 207 73% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 180 5% 5%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 203 10% 34%;
+    --accent: 0 0% 95%;
+    --accent-foreground: 180 5% 5%;
+    --destructive: 356 75% 41%;
     --destructive-foreground: 0 0% 100%;
-    --border: 42 18% 84%;
-    --input: 42 18% 80%;
-    --ring: 157 53% 27%;
-    --chart-1: 158 55% 30%;
-    --chart-2: 39 74% 55%;
-    --chart-3: 198 44% 37%;
-    --chart-4: 12 57% 52%;
-    --chart-5: 272 30% 49%;
-    --radius: 0.875rem;
-    --sidebar-background: 164 49% 10%;
-    --sidebar-foreground: 43 38% 90%;
-    --sidebar-primary: 43 58% 89%;
-    --sidebar-primary-foreground: 164 49% 10%;
-    --sidebar-accent: 160 35% 17%;
-    --sidebar-accent-foreground: 43 58% 93%;
-    --sidebar-border: 160 26% 21%;
-    --sidebar-ring: 43 58% 72%;
+    --border: 200 3% 70%;
+    --input: 180 5% 5%;
+    --ring: 50 100% 50%;
+    --chart-1: 207 73% 42%;
+    --chart-2: 150 100% 22%;
+    --chart-3: 356 75% 41%;
+    --chart-4: 45 100% 50%;
+    --chart-5: 277 37% 46%;
+    --radius: 0;
+    --sidebar-background: 180 5% 5%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 207 73% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 203 10% 22%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 203 10% 34%;
+    --sidebar-ring: 50 100% 50%;
   }
 
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
 
   html {
@@ -51,33 +49,62 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Manrope', 'DM Sans', ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  a {
+    text-underline-offset: 0.18em;
   }
 
   button, a, input, textarea, select {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+    @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffdd00];
+  }
+
+  input, textarea, select {
+    @apply rounded-none border-2 border-[#0b0c0c] bg-white;
   }
 }
 
 @layer components {
+  .gov-width-container {
+    @apply mx-auto w-full max-w-[1100px] px-4 sm:px-6;
+  }
+
   .premium-card {
-    @apply rounded-2xl border border-border/80 bg-card shadow-[0_12px_40px_rgba(17,45,36,0.06)];
+    @apply rounded-none border border-[#b1b4b6] bg-white shadow-none;
   }
 
   .premium-label {
-    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground;
+    @apply text-sm font-bold text-[#505a5f];
+    text-transform: none;
+    letter-spacing: 0;
   }
 
   .premium-button {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-lg;
+    @apply inline-flex items-center justify-center gap-2 rounded-none bg-[#00703c] px-5 py-3 text-base font-bold text-white shadow-[0_2px_0_#002d18] transition-none hover:bg-[#005a30] hover:shadow-[0_2px_0_#002d18] active:translate-y-[2px] active:shadow-none;
   }
 
   .premium-button-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent;
+    @apply inline-flex items-center justify-center gap-2 rounded-none border-0 bg-[#f3f2f1] px-5 py-3 text-base font-bold text-[#0b0c0c] shadow-[0_2px_0_#929191] transition-none hover:bg-[#dbdad9] active:translate-y-[2px] active:shadow-none;
+  }
+
+  .gov-link {
+    @apply font-normal text-[#1d70b8] underline hover:text-[#003078];
+  }
+
+  .gov-inset {
+    @apply border-l-[5px] border-[#b1b4b6] py-2 pl-4 text-[#505a5f];
+  }
+
+  .gov-warning {
+    @apply border-l-[5px] border-[#ffdd00] bg-[#f3f2f1] px-4 py-3;
   }
 }

@@ -2,76 +2,50 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import {
-  ArrowLeft, Bot, Calculator, ChevronDown, LayoutDashboard, Loader2, LogOut, Menu,
-  MessageSquare, ShieldAlert, ShieldCheck, Users, X
+  ArrowLeft, Bot, Calculator, ChevronDown, LayoutDashboard, Loader2,
+  LogOut, Menu, MessageSquare, ShieldAlert, ShieldCheck, Users, X
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useCountry, COUNTRIES } from '@/hooks/useCountry';
 
 const NAV_ITEMS = [
-  { page: 'Home', label: 'AI Adviser', icon: MessageSquare },
-  { page: 'TaxCalculators', label: 'Calculators', icon: Calculator },
-  { page: 'ConsultantDirectory', label: 'Experts', icon: Users },
+  { page: 'Home', label: 'AI tax adviser', icon: MessageSquare },
+  { page: 'TaxCalculators', label: 'Tax calculators', icon: Calculator },
+  { page: 'ConsultantDirectory', label: 'Find an expert', icon: Users },
 ];
 
-function Brand({ compact = false }) {
+function TaxSenseWordmark({ inverse = false }) {
   return (
-    <Link to={createPageUrl('Home')} className="flex items-center gap-3">
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground shadow-sm">
-        <Bot className="h-5 w-5" />
-      </span>
-      {!compact && (
-        <span>
-          <span className="block font-semibold tracking-tight text-sidebar-foreground">TaxSense</span>
-          <span className="block text-[10px] uppercase tracking-[0.18em] text-sidebar-foreground/55">Tax intelligence</span>
-        </span>
-      )}
+    <Link to={createPageUrl('Home')} className={`inline-flex items-center gap-3 font-bold no-underline ${inverse ? 'text-white' : 'text-[#0b0c0c]'}`}>
+      <span className={`grid h-9 w-9 place-items-center border-2 ${inverse ? 'border-white' : 'border-[#0b0c0c]'}`}><Bot className="h-5 w-5" /></span>
+      <span className="text-2xl">TaxSense</span>
     </Link>
   );
 }
 
 function AdminShell({ children, user }) {
   return (
-    <div className="min-h-screen bg-slate-100">
-      <header className="border-b border-slate-800 bg-slate-950 text-white">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#f3f2f1]">
+      <header className="border-b-[10px] border-[#ffdd00] bg-[#0b0c0c] text-white">
+        <div className="gov-width-container flex min-h-20 items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-4">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-300 text-slate-950">
-              <ShieldAlert className="h-5 w-5" />
-            </span>
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">Restricted workspace</p>
-              <p className="mt-1 font-semibold">TaxSense Administration</p>
-            </div>
+            <span className="grid h-10 w-10 place-items-center border-2 border-[#ffdd00] text-[#ffdd00]"><ShieldAlert className="h-5 w-5" /></span>
+            <div><p className="text-sm font-bold text-[#ffdd00]">Restricted access</p><p className="text-xl font-bold">TaxSense administration</p></div>
           </div>
-          <div className="flex items-center gap-2">
-            <Link
-              to={createPageUrl('Home')}
-              className="hidden items-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800 sm:inline-flex"
-            >
-              <ArrowLeft className="h-4 w-4" /> Return to user app
-            </Link>
-            <div className="hidden text-right lg:block">
-              <p className="text-sm font-semibold">{user.full_name || 'Administrator'}</p>
-              <p className="text-xs text-slate-400">{user.email}</p>
-            </div>
-            <button
-              onClick={() => base44.auth.logout()}
-              className="rounded-xl p-2.5 text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
-              title="Sign out"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
+          <div className="flex items-center gap-4">
+            <Link to={createPageUrl('Home')} className="hidden items-center gap-2 font-bold text-white underline hover:text-[#ffdd00] sm:inline-flex"><ArrowLeft className="h-4 w-4" />User service</Link>
+            <span className="hidden text-sm lg:block">{user.email}</span>
+            <button onClick={() => base44.auth.logout()} className="p-2 text-white hover:bg-[#505a5f]" title="Sign out"><LogOut className="h-5 w-5" /></button>
           </div>
         </div>
       </header>
-      <div className="border-b border-amber-200 bg-amber-50">
-        <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-3 text-xs text-amber-950 sm:px-6 lg:px-8">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-          <p>This area contains restricted operational and applicant information. Administrative actions should be logged and performed only for an authorized purpose.</p>
+      <div className="border-b border-[#b1b4b6] bg-white">
+        <div className="gov-width-container flex items-start gap-3 py-4 text-sm">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />
+          <p>This workspace contains restricted operational and applicant information. Use it only for an authorised administrative purpose.</p>
         </div>
       </div>
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+      <main className="gov-width-container py-8">{children}</main>
     </div>
   );
 }
@@ -83,9 +57,7 @@ export default function Layout({ children, currentPageName }) {
   const [country, setCountry] = useCountry();
 
   React.useEffect(() => {
-    base44.auth.me()
-      .then(u => { setUser(u); setAuthChecked(true); })
-      .catch(() => { setUser(null); setAuthChecked(true); });
+    base44.auth.me().then(u => { setUser(u); setAuthChecked(true); }).catch(() => { setUser(null); setAuthChecked(true); });
   }, []);
 
   const isAdmin = user?.role === 'admin';
@@ -100,154 +72,64 @@ export default function Layout({ children, currentPageName }) {
 
   if (currentPageName === 'AdminDashboard') {
     if (!authChecked) {
-      return (
-        <div className="grid min-h-screen place-items-center bg-slate-950 text-white">
-          <div className="text-center">
-            <Loader2 className="mx-auto h-6 w-6 animate-spin text-amber-300" />
-            <p className="mt-3 text-sm text-slate-400">Verifying administrator access…</p>
-          </div>
-        </div>
-      );
+      return <div className="grid min-h-screen place-items-center bg-[#0b0c0c] text-white"><div className="text-center"><Loader2 className="mx-auto h-7 w-7 animate-spin text-[#ffdd00]" /><p className="mt-4">Checking administrator access</p></div></div>;
     }
-
     if (!isAdmin) {
       return (
-        <div className="grid min-h-screen place-items-center bg-slate-950 px-6 text-white">
-          <div className="max-w-md text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-red-500/15 text-red-300">
-              <ShieldAlert className="h-6 w-6" />
-            </span>
-            <h1 className="mt-6 text-2xl font-semibold">Administrator access required</h1>
-            <p className="mt-3 leading-7 text-slate-400">Your account is not authorized to open the TaxSense administration workspace.</p>
-            <Link to={createPageUrl('Home')} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-950">
-              <ArrowLeft className="h-4 w-4" /> Return to TaxSense
-            </Link>
+        <div className="grid min-h-screen place-items-center bg-[#f3f2f1] px-4">
+          <div className="max-w-xl border-t-[10px] border-[#d4351c] bg-white p-8">
+            <h1 className="text-3xl font-bold">You do not have permission to access this page</h1>
+            <p className="mt-5 text-lg">Your account is not authorised to use the TaxSense administration service.</p>
+            <Link to={createPageUrl('Home')} className="premium-button mt-7"><ArrowLeft className="h-4 w-4" />Return to TaxSense</Link>
           </div>
         </div>
       );
     }
-
     return <AdminShell user={user}>{children}</AdminShell>;
   }
 
-  const navItems = isAdmin
-    ? [...NAV_ITEMS, { page: 'AdminDashboard', label: 'Admin', icon: LayoutDashboard }]
-    : NAV_ITEMS;
+  const navItems = isAdmin ? [...NAV_ITEMS, { page: 'AdminDashboard', label: 'Administration', icon: LayoutDashboard }] : NAV_ITEMS;
 
   return (
-    <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar md:flex">
-        <div className="px-6 py-7"><Brand /></div>
-        <nav className="flex-1 space-y-1 px-3" aria-label="Main navigation">
-          {navItems.map(({ page, label, icon: Icon }) => {
-            const active = currentPageName === page;
-            return (
-              <Link
-                key={page}
-                to={createPageUrl(page)}
-                className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                    : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
+    <div className="min-h-screen bg-white">
+      <header className="bg-[#0b0c0c] text-white">
+        <div className="gov-width-container flex h-20 items-center justify-between gap-4">
+          <TaxSenseWordmark inverse />
+          <div className="flex items-center gap-4">
+            <span className="hidden text-sm sm:inline">{user?.full_name || user?.email}</span>
+            <button onClick={() => base44.auth.logout()} className="inline-flex items-center gap-2 font-bold text-white underline hover:text-[#ffdd00]"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Sign out</span></button>
+            <button onClick={() => setMenuOpen(v => !v)} className="p-2 md:hidden" aria-label="Toggle navigation">{menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}</button>
+          </div>
+        </div>
+      </header>
+
+      <div className="border-b border-[#b1b4b6] bg-[#f3f2f1]">
+        <div className="gov-width-container flex min-h-16 flex-col justify-between gap-3 py-3 md:flex-row md:items-center">
+          <nav className={`${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 md:flex md:flex-row md:items-center md:gap-6`} aria-label="Service navigation">
+            {navItems.map(({ page, label }) => (
+              <Link key={page} to={createPageUrl(page)}
+                className={`border-b-4 px-1 py-2 text-base font-bold no-underline ${currentPageName === page ? 'border-[#1d70b8] text-[#0b0c0c]' : 'border-transparent text-[#1d70b8] hover:underline'}`}>
                 {label}
               </Link>
-            );
-          })}
-        </nav>
-        <div className="m-4 rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-4">
-          <div className="mb-2 flex items-center gap-2 text-sidebar-foreground">
-            <ShieldCheck className="h-4 w-4" />
-            <span className="text-xs font-semibold">Guidance status</span>
-          </div>
-          <p className="text-xs leading-5 text-sidebar-foreground/60">
-            Always confirm material decisions with a qualified tax professional.
-          </p>
+            ))}
+          </nav>
+          <label className="relative hidden md:block">
+            <span className="sr-only">Tax jurisdiction</span>
+            <select value={country} onChange={e => setCountry(e.target.value)} className="min-w-48 appearance-none border-2 border-[#0b0c0c] bg-white py-2 pl-3 pr-9 text-base">
+              {Object.values(COUNTRIES).map(c => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-3 h-4 w-4" />
+          </label>
         </div>
-      </aside>
-
-      <div className="md:pl-64">
-        <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl">
-          <div className="flex h-20 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3">
-              <button
-                className="rounded-xl border border-border bg-card p-2.5 md:hidden"
-                onClick={() => setMenuOpen(true)}
-                aria-label="Open navigation"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-              <div>
-                <p className="premium-label">Personal tax workspace</p>
-                <p className="mt-1 font-semibold text-foreground">
-                  {currentPageName === 'Home' ? 'AI Adviser' : currentPageName === 'TaxCalculators' ? 'Tax Calculators' : currentPageName === 'ConsultantDirectory' ? 'Verified Experts' : 'Administration'}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 sm:gap-3">
-              <label className="relative hidden sm:block">
-                <span className="sr-only">Jurisdiction</span>
-                <select
-                  value={country}
-                  onChange={e => setCountry(e.target.value)}
-                  className="appearance-none rounded-xl border border-border bg-card py-2.5 pl-3 pr-9 text-sm font-medium"
-                >
-                  {Object.values(COUNTRIES).map(c => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-muted-foreground" />
-              </label>
-              <div className="hidden text-right lg:block">
-                <p className="text-sm font-semibold">{user?.full_name || 'TaxSense user'}</p>
-                <p className="text-xs text-muted-foreground">{user?.email}</p>
-              </div>
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-xs font-semibold text-primary-foreground">
-                {(user?.full_name || user?.email || 'TS').split(/\s|@/).slice(0, 2).map(v => v[0]).join('').toUpperCase()}
-              </span>
-              <button onClick={() => base44.auth.logout()} className="rounded-xl p-2.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="Sign out">
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {menuOpen && (
-          <div className="fixed inset-0 z-[60] md:hidden">
-            <button className="absolute inset-0 bg-foreground/35 backdrop-blur-sm" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />
-            <aside className="relative flex h-full w-72 flex-col bg-sidebar p-5 shadow-2xl">
-              <div className="mb-8 flex items-center justify-between">
-                <Brand />
-                <button onClick={() => setMenuOpen(false)} className="rounded-lg p-2 text-sidebar-foreground"><X className="h-5 w-5" /></button>
-              </div>
-              <nav className="space-y-1">
-                {navItems.map(({ page, label, icon: Icon }) => (
-                  <Link key={page} to={createPageUrl(page)} onClick={() => setMenuOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium ${
-                      currentPageName === page ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'text-sidebar-foreground/70'
-                    }`}>
-                    <Icon className="h-4 w-4" />{label}
-                  </Link>
-                ))}
-              </nav>
-            </aside>
-          </div>
-        )}
-
-        <main className={currentPageName === 'Home' ? '' : 'mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 lg:py-10'}>
-          {children}
-        </main>
-
-        <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-border bg-card/95 px-2 py-2 backdrop-blur md:hidden">
-          {NAV_ITEMS.map(({ page, label, icon: Icon }) => (
-            <Link key={page} to={createPageUrl(page)}
-              className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-medium ${currentPageName === page ? 'text-primary' : 'text-muted-foreground'}`}>
-              <Icon className="h-5 w-5" />{label}
-            </Link>
-          ))}
-        </nav>
       </div>
+
+      <div className="border-b border-[#b1b4b6]">
+        <div className="gov-width-container py-3 text-sm text-[#505a5f]">
+          TaxSense is an independent service and is not affiliated with or endorsed by any government authority.
+        </div>
+      </div>
+
+      <main className={currentPageName === 'Home' ? '' : 'gov-width-container py-8 sm:py-10'}>{children}</main>
     </div>
   );
 }
