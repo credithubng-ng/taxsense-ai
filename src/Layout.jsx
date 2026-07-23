@@ -2,8 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import {
-  Bot, Calculator, ChevronDown, LayoutDashboard, LogOut, Menu,
-  MessageSquare, ShieldCheck, Users, X
+  ArrowLeft, Bot, Calculator, ChevronDown, LayoutDashboard, Loader2, LogOut, Menu,
+  MessageSquare, ShieldAlert, ShieldCheck, Users, X
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useCountry, COUNTRIES } from '@/hooks/useCountry';
@@ -30,6 +30,52 @@ function Brand({ compact = false }) {
   );
 }
 
+function AdminShell({ children, user }) {
+  return (
+    <div className="min-h-screen bg-slate-100">
+      <header className="border-b border-slate-800 bg-slate-950 text-white">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-4">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-amber-300 text-slate-950">
+              <ShieldAlert className="h-5 w-5" />
+            </span>
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">Restricted workspace</p>
+              <p className="mt-1 font-semibold">TaxSense Administration</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link
+              to={createPageUrl('Home')}
+              className="hidden items-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition-colors hover:bg-slate-800 sm:inline-flex"
+            >
+              <ArrowLeft className="h-4 w-4" /> Return to user app
+            </Link>
+            <div className="hidden text-right lg:block">
+              <p className="text-sm font-semibold">{user.full_name || 'Administrator'}</p>
+              <p className="text-xs text-slate-400">{user.email}</p>
+            </div>
+            <button
+              onClick={() => base44.auth.logout()}
+              className="rounded-xl p-2.5 text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </header>
+      <div className="border-b border-amber-200 bg-amber-50">
+        <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-3 text-xs text-amber-950 sm:px-6 lg:px-8">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>This area contains restricted operational and applicant information. Administrative actions should be logged and performed only for an authorized purpose.</p>
+        </div>
+      </div>
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+    </div>
+  );
+}
+
 export default function Layout({ children, currentPageName }) {
   const [user, setUser] = React.useState(null);
   const [authChecked, setAuthChecked] = React.useState(false);
@@ -51,6 +97,38 @@ export default function Layout({ children, currentPageName }) {
   }, [authChecked, user, isPublicPage]);
 
   if (isPublicPage) return <>{children}</>;
+
+  if (currentPageName === 'AdminDashboard') {
+    if (!authChecked) {
+      return (
+        <div className="grid min-h-screen place-items-center bg-slate-950 text-white">
+          <div className="text-center">
+            <Loader2 className="mx-auto h-6 w-6 animate-spin text-amber-300" />
+            <p className="mt-3 text-sm text-slate-400">Verifying administrator access…</p>
+          </div>
+        </div>
+      );
+    }
+
+    if (!isAdmin) {
+      return (
+        <div className="grid min-h-screen place-items-center bg-slate-950 px-6 text-white">
+          <div className="max-w-md text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-red-500/15 text-red-300">
+              <ShieldAlert className="h-6 w-6" />
+            </span>
+            <h1 className="mt-6 text-2xl font-semibold">Administrator access required</h1>
+            <p className="mt-3 leading-7 text-slate-400">Your account is not authorized to open the TaxSense administration workspace.</p>
+            <Link to={createPageUrl('Home')} className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-950">
+              <ArrowLeft className="h-4 w-4" /> Return to TaxSense
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
+    return <AdminShell user={user}>{children}</AdminShell>;
+  }
 
   const navItems = isAdmin
     ? [...NAV_ITEMS, { page: 'AdminDashboard', label: 'Admin', icon: LayoutDashboard }]
