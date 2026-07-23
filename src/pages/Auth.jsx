@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bot, CheckCircle, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bot, Building2, CheckCircle, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 
@@ -35,6 +35,11 @@ export default function Auth() {
 
   const finishLogin = () => {
     window.location.assign(createPageUrl('Home'));
+  };
+
+  const signInWithProvider = provider => {
+    resetMessages();
+    base44.auth.loginWithProvider(provider, createPageUrl('Home'));
   };
 
   const submitDetails = async event => {
@@ -146,6 +151,34 @@ export default function Auth() {
                     : 'Create an account to save conversations, calculations and consultant requests.'}
                 </p>
 
+                <div className="mt-8">
+                  <h2 className="text-xl font-bold">{mode === 'signin' ? 'Use single sign-on' : 'Create an account with single sign-on'}</h2>
+                  <div className="mt-4 grid max-w-xl gap-3 sm:grid-cols-2">
+                    <button type="button" onClick={() => signInWithProvider('google')}
+                      className="inline-flex min-h-12 items-center justify-center gap-3 border-2 border-[#0b0c0c] bg-white px-4 py-2.5 font-bold shadow-[0_2px_0_#0b0c0c] hover:bg-[#f3f2f1] active:translate-y-[2px] active:shadow-none">
+                      <span className="text-xl font-bold text-[#4285f4]" aria-hidden="true">G</span>
+                      Continue with Google
+                    </button>
+                    <button type="button" onClick={() => signInWithProvider('microsoft')}
+                      className="inline-flex min-h-12 items-center justify-center gap-3 border-2 border-[#0b0c0c] bg-white px-4 py-2.5 font-bold shadow-[0_2px_0_#0b0c0c] hover:bg-[#f3f2f1] active:translate-y-[2px] active:shadow-none">
+                      <span className="grid grid-cols-2 gap-0.5" aria-hidden="true">
+                        <i className="h-2 w-2 bg-[#f25022]" /><i className="h-2 w-2 bg-[#7fba00]" />
+                        <i className="h-2 w-2 bg-[#00a4ef]" /><i className="h-2 w-2 bg-[#ffb900]" />
+                      </span>
+                      Continue with Microsoft
+                    </button>
+                  </div>
+                  <button type="button" onClick={() => signInWithProvider('sso')}
+                    className="gov-link mt-5 inline-flex items-center gap-2 font-bold">
+                    <Building2 className="h-5 w-5" /> Sign in with your organisation
+                  </button>
+                  <div className="my-8 flex max-w-xl items-center gap-4" aria-hidden="true">
+                    <span className="h-px flex-1 bg-[#b1b4b6]" />
+                    <span className="font-bold text-[#505a5f]">or use email</span>
+                    <span className="h-px flex-1 bg-[#b1b4b6]" />
+                  </div>
+                </div>
+
                 {error && <div className="mt-7 border-l-[5px] border-[#d4351c] bg-[#f3f2f1] p-4" role="alert"><strong>There is a problem</strong><p className="mt-1">{error}</p></div>}
 
                 <form onSubmit={submitDetails} className="mt-8 space-y-7">
@@ -221,6 +254,7 @@ export default function Auth() {
               <li>keeps your tax conversations together</li>
               <li>saves your calculation history</li>
               <li>protects access with email verification</li>
+              <li>supports Google, Microsoft and organisational sign-in</li>
             </ul>
             <p className="gov-inset mt-6">TaxSense is an independent service. It is not a government account or tax-authority login.</p>
           </aside>
