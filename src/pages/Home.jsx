@@ -4,21 +4,21 @@ import MessageBubble from '../components/chat/MessageBubble';
 import DocumentUploader from '../components/chat/DocumentUploader';
 import { Button } from '@/components/ui/button';
 import {
-  ArrowUp, FileText, Loader2, MessageSquare, MoreHorizontal,
-  Paperclip, Plus, ShieldCheck, Sparkles
+  ArrowUp, Bot, FileText, Loader2, MessageSquare, MoreHorizontal,
+  Paperclip, Plus, Scale, Search, ShieldCheck, Sparkles
 } from 'lucide-react';
 import { useCountry, COUNTRIES } from '@/hooks/useCountry';
 
 const SUGGESTIONS = {
   NG: [
-    'Explain how PAYE applies to my income',
-    'What information do I need for self-assessment?',
-    'Help me understand allowable deductions',
+    ['PAYE explained', 'Explain how PAYE applies to my income'],
+    ['Prepare to file', 'What information do I need for self-assessment?'],
+    ['Check deductions', 'Help me understand allowable deductions'],
   ],
   UK: [
-    'Explain my PAYE and National Insurance',
-    'What should I prepare for Self Assessment?',
-    'Help me understand pension tax relief',
+    ['PAYE and NI', 'Explain my PAYE and National Insurance'],
+    ['Prepare to file', 'What should I prepare for Self Assessment?'],
+    ['Pension relief', 'Help me understand pension tax relief'],
   ],
 };
 
@@ -33,6 +33,7 @@ export default function Home() {
   const [showUploader, setShowUploader] = useState(false);
   const [country] = useCountry();
   const messagesEndRef = useRef(null);
+  const textareaRef = useRef(null);
 
   useEffect(() => { base44.auth.me().then(setUser).catch(() => {}); }, []);
   useEffect(() => { if (user) loadConversations(); }, [user]);
@@ -64,6 +65,7 @@ export default function Home() {
     setActiveConversation(conv);
     setMessages([]);
     setInput('');
+    textareaRef.current?.focus();
   };
 
   const sendMessage = async preset => {
@@ -91,84 +93,89 @@ export default function Home() {
     }
   };
 
-  const handleKeyDown = e => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
+  const handleKeyDown = event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
       sendMessage();
     }
   };
 
   return (
-    <div className="grid min-h-[calc(100vh-80px)] md:grid-cols-[240px_minmax(0,1fr)]">
-      <aside className="hidden border-r border-border bg-card/45 md:flex md:flex-col">
+    <div className="grid h-[calc(100vh-164px)] min-h-[640px] bg-[#fbfaf7] md:grid-cols-[280px_minmax(0,1fr)]">
+      <aside className="hidden min-h-0 flex-col border-r border-[#352c40] bg-[#241d2d] text-[#f8f3ec] md:flex">
         <div className="p-4">
-          <button onClick={newConversation} className="premium-button w-full py-2.5">
-            <Plus className="h-4 w-4" /> New conversation
+          <button onClick={newConversation} className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#554760] bg-[#342a40] px-4 py-3 text-sm font-semibold transition-colors hover:bg-[#40334e]">
+            <Plus className="h-4 w-4" /> New chat
           </button>
         </div>
-        <div className="px-4 pb-2 pt-3"><p className="premium-label">Recent</p></div>
-        <div className="flex-1 space-y-1 overflow-y-auto px-2">
-          {conversations.length === 0 && (
-            <div className="mx-2 rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-              Your conversations will appear here.
-            </div>
-          )}
+        <div className="mx-4 flex items-center gap-2 rounded-xl bg-[#1d1724] px-3 py-2.5 text-[#bdb2c7]">
+          <Search className="h-4 w-4" />
+          <span className="text-xs">Conversation history</span>
+        </div>
+        <p className="px-5 pb-2 pt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#998da4]">Recent</p>
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2">
+          {conversations.length === 0 && <p className="px-3 py-4 text-sm leading-6 text-[#998da4]">Your tax conversations will appear here.</p>}
           {conversations.map(conv => (
             <button key={conv.id} onClick={() => selectConversation(conv)}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors ${
-                activeConversation?.id === conv.id ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:bg-muted'
+              className={`group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition-colors ${
+                activeConversation?.id === conv.id ? 'bg-[#463753] text-white' : 'text-[#c9bfce] hover:bg-[#302639] hover:text-white'
               }`}>
               <MessageSquare className="h-4 w-4 shrink-0" />
               <span className="min-w-0 flex-1 truncate">{conv.metadata?.name || 'Tax conversation'}</span>
-              <MoreHorizontal className="h-3.5 w-3.5 opacity-50" />
+              <MoreHorizontal className="h-4 w-4 opacity-0 group-hover:opacity-60" />
             </button>
           ))}
         </div>
-        <div className="m-4 rounded-xl border border-border bg-background p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold"><ShieldCheck className="h-4 w-4 text-primary" />Private workspace</div>
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">Review sensitive documents before uploading and remove unnecessary identifiers.</p>
+        <div className="m-4 rounded-xl border border-[#493d54] bg-[#2d2436] p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold"><ShieldCheck className="h-4 w-4 text-[#b8a7ff]" />Privacy reminder</div>
+          <p className="mt-2 text-xs leading-5 text-[#b7acbf]">Remove unnecessary identifiers before sharing financial documents.</p>
         </div>
       </aside>
 
-      <section className="flex min-w-0 flex-col pb-20 md:pb-0">
-        <div className="border-b border-border/60 px-4 py-3 sm:px-7">
-          <div className="mx-auto flex max-w-4xl items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold">{activeConversation?.metadata?.name || 'New tax question'}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{COUNTRIES[country].name} · Guidance workspace</p>
+      <section className="flex min-h-0 min-w-0 flex-col">
+        <header className="border-b border-[#e5ded6] bg-white/90 px-4 py-3 backdrop-blur sm:px-7">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#ede9ff] text-[#6c4ee3]"><Bot className="h-5 w-5" /></span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{activeConversation?.metadata?.name || 'TaxSense Assistant'}</p>
+                <p className="mt-0.5 text-xs text-[#756d65]">{COUNTRIES[country].name} · AI-generated guidance</p>
+              </div>
             </div>
-            <span className="rounded-full border border-border bg-card px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">AI-assisted</span>
+            <span className="hidden rounded-full bg-[#f1eee9] px-3 py-1.5 text-xs font-medium text-[#675f58] sm:inline">Information only</span>
           </div>
+        </header>
+
+        <div className="border-b border-[#f0d3c5] bg-[#fff5ef] px-4 py-2.5">
+          <p className="mx-auto max-w-3xl text-xs leading-5 text-[#79452f]">
+            <strong>Important:</strong> TaxSense is an information guide, not a qualified tax adviser. Obtain professional advice before acting. You may choose any qualified adviser—you are not limited to professionals listed on TaxSense.
+          </p>
         </div>
 
-        <div className="flex-1 overflow-y-auto">
-          <div className="mx-auto flex min-h-full max-w-4xl flex-col px-4 py-8 sm:px-7">
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <div className="mx-auto flex min-h-full max-w-3xl flex-col px-4 py-8 sm:px-6">
             {messages.length === 0 ? (
-              <div className="my-auto py-10 text-center">
-                <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lg">
-                  <Sparkles className="h-6 w-6" />
-                </span>
-                <p className="premium-label mt-7">{COUNTRIES[country].name} tax guidance</p>
-                <h1 className="mt-3 text-3xl font-semibold sm:text-4xl">What would you like to understand?</h1>
-                <p className="mx-auto mt-4 max-w-xl leading-7 text-muted-foreground">
-                  Describe your situation in your own words. TaxSense will identify missing facts, state its assumptions and explain the next step.
-                </p>
-                <div className="mx-auto mt-8 grid max-w-2xl gap-3 sm:grid-cols-3">
-                  {SUGGESTIONS[country].map(suggestion => (
-                    <button key={suggestion} onClick={() => sendMessage(suggestion)}
-                      className="rounded-xl border border-border bg-card p-4 text-left text-sm font-medium leading-5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
-                      {suggestion}
+              <div className="my-auto py-8">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#6c4ee3] text-white shadow-sm"><Sparkles className="h-5 w-5" /></span>
+                <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">How can I help with your tax question?</h1>
+                <p className="mt-4 max-w-2xl text-base leading-7 text-[#675f58]">Describe your situation in plain language. I can explain concepts, identify missing information and help you prepare questions for a qualified professional.</p>
+                <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                  {SUGGESTIONS[country].map(([label, prompt]) => (
+                    <button key={prompt} onClick={() => sendMessage(prompt)}
+                      className="rounded-2xl border border-[#ded7cf] bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#a999e8] hover:shadow-md">
+                      <span className="text-xs font-semibold text-[#6c4ee3]">{label}</span>
+                      <span className="mt-2 block text-sm leading-5 text-[#4d4640]">{prompt}</span>
                     </button>
                   ))}
                 </div>
               </div>
             ) : (
-              <div className="space-y-6">
-                {messages.map((msg, i) => <MessageBubble key={i} message={msg} />)}
+              <div className="space-y-7 pb-5">
+                {messages.map((message, index) => <MessageBubble key={index} message={message} />)}
                 {sending && (
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground"><Sparkles className="h-3.5 w-3.5" /></span>
-                    <Loader2 className="h-4 w-4 animate-spin" /> Reviewing your question…
+                  <div className="flex items-center gap-3 text-sm text-[#756d65]">
+                    <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#ede9ff] text-[#6c4ee3]"><Bot className="h-4 w-4" /></span>
+                    <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />TaxSense is reviewing your question…</span>
                   </div>
                 )}
                 <div ref={messagesEndRef} />
@@ -177,37 +184,40 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="border-t border-border/60 bg-background/92 px-4 py-4 backdrop-blur sm:px-7">
-          <div className="mx-auto max-w-4xl">
+        <div className="bg-gradient-to-t from-[#fbfaf7] via-[#fbfaf7] to-transparent px-4 pb-4 pt-3 sm:px-7">
+          <div className="mx-auto max-w-3xl">
             {showUploader && (
-              <div className="mb-3 rounded-xl border border-border bg-card p-3">
-                <div className="mb-2 flex items-center gap-2 text-xs font-semibold"><FileText className="h-3.5 w-3.5" />Document attachment</div>
+              <div className="mb-3 rounded-2xl border border-[#ded7cf] bg-white p-4 shadow-sm">
+                <div className="mb-3 flex items-center gap-2 text-xs font-semibold"><FileText className="h-4 w-4 text-[#6c4ee3]" />Attach a document</div>
                 <DocumentUploader onDocumentsReady={setFileUrls} disabled={sending} />
               </div>
             )}
-            <div className="premium-card p-2">
+            <div className="rounded-3xl border border-[#cfc7be] bg-white p-2 shadow-[0_10px_35px_rgba(51,35,65,0.10)] focus-within:border-[#8e79df] focus-within:ring-4 focus-within:ring-[#8e79df]/10">
               <textarea
+                ref={textareaRef}
                 value={input}
-                onChange={e => setInput(e.target.value)}
+                onChange={event => setInput(event.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={`Ask about ${COUNTRIES[country].name} tax…`}
+                placeholder={`Message TaxSense about ${COUNTRIES[country].name} tax`}
                 disabled={sending}
                 rows={2}
-                className="w-full resize-none bg-transparent px-3 py-2 text-sm leading-6 placeholder:text-muted-foreground focus:outline-none"
+                className="w-full resize-none border-0 bg-transparent px-3 py-2 text-[15px] leading-6 placeholder:text-[#948b83] focus:outline-none focus:ring-0"
               />
               <div className="flex items-center justify-between px-1 pb-1">
-                <button onClick={() => setShowUploader(v => !v)}
-                  className={`rounded-lg p-2 transition-colors ${showUploader ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted'}`}
+                <button onClick={() => setShowUploader(value => !value)}
+                  className={`rounded-xl p-2.5 transition-colors ${showUploader ? 'bg-[#ede9ff] text-[#6c4ee3]' : 'text-[#756d65] hover:bg-[#f4f0eb]'}`}
                   title="Attach a document">
                   <Paperclip className="h-4 w-4" />
                 </button>
                 <Button onClick={() => sendMessage()} disabled={sending || (!input.trim() && fileUrls.length === 0)}
-                  className="h-9 w-9 rounded-lg bg-primary p-0 text-primary-foreground hover:bg-primary/90">
+                  className="h-10 w-10 rounded-xl bg-[#6c4ee3] p-0 text-white hover:bg-[#5639cc]">
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
                 </Button>
               </div>
             </div>
-            <p className="mt-2 text-center text-[11px] text-muted-foreground">TaxSense may make mistakes. Verify material decisions with official sources or a qualified adviser.</p>
+            <div className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] leading-4 text-[#81786f]">
+              <Scale className="h-3 w-3 shrink-0" />AI can make mistakes. Verify important information with official sources and an independent qualified adviser.
+            </div>
           </div>
         </div>
       </section>

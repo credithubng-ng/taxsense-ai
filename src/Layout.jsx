@@ -26,15 +26,15 @@ function TaxSenseWordmark({ inverse = false }) {
 
 function AdminShell({ children, user }) {
   return (
-    <div className="min-h-screen bg-[#f3f2f1]">
-      <header className="border-b-[10px] border-[#ffdd00] bg-[#0b0c0c] text-white">
+    <div className="min-h-screen bg-[#f4f0eb]">
+      <header className="border-b-4 border-[#ef8354] bg-[#241d2d] text-white">
         <div className="gov-width-container flex min-h-20 items-center justify-between gap-4 py-4">
           <div className="flex items-center gap-4">
-            <span className="grid h-10 w-10 place-items-center border-2 border-[#ffdd00] text-[#ffdd00]"><ShieldAlert className="h-5 w-5" /></span>
-            <div><p className="text-sm font-bold text-[#ffdd00]">Restricted access</p><p className="text-xl font-bold">TaxSense administration</p></div>
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#3b2e47] text-[#ffad86]"><ShieldAlert className="h-5 w-5" /></span>
+            <div><p className="text-sm font-semibold text-[#ffad86]">Restricted access</p><p className="text-xl font-bold">TaxSense administration</p></div>
           </div>
           <div className="flex items-center gap-4">
-            <Link to={createPageUrl('Home')} className="hidden items-center gap-2 font-bold text-white underline hover:text-[#ffdd00] sm:inline-flex"><ArrowLeft className="h-4 w-4" />User service</Link>
+            <Link to={createPageUrl('Home')} className="hidden items-center gap-2 font-semibold text-white hover:text-[#d8cff8] sm:inline-flex"><ArrowLeft className="h-4 w-4" />User workspace</Link>
             <span className="hidden text-sm lg:block">{user.email}</span>
             <button onClick={() => base44.auth.logout()} className="p-2 text-white hover:bg-[#505a5f]" title="Sign out"><LogOut className="h-5 w-5" /></button>
           </div>
@@ -110,31 +110,31 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   return (
-    <div className="min-h-screen bg-white">
-      <header className="bg-[#0b0c0c] text-white">
+    <div className="min-h-screen bg-[#fbfaf7]">
+      <header className="bg-[#241d2d] text-white">
         <div className="gov-width-container flex h-20 items-center justify-between gap-4">
           <TaxSenseWordmark inverse />
           <div className="flex items-center gap-4">
             <span className="hidden text-sm sm:inline">{user?.full_name || user?.email}</span>
-            <button onClick={() => base44.auth.logout()} className="inline-flex items-center gap-2 font-bold text-white underline hover:text-[#ffdd00]"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Sign out</span></button>
+            <button onClick={() => base44.auth.logout()} className="inline-flex items-center gap-2 font-semibold text-white hover:text-[#d8cff8]"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Sign out</span></button>
             <button onClick={() => setMenuOpen(v => !v)} className="p-2 md:hidden" aria-label="Toggle navigation">{menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}</button>
           </div>
         </div>
       </header>
 
-      <div className="border-b border-[#b1b4b6] bg-[#f3f2f1]">
+      <div className="border-b border-[#ded7cf] bg-white">
         <div className="gov-width-container flex min-h-16 flex-col justify-between gap-3 py-3 md:flex-row md:items-center">
           <nav className={`${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 md:flex md:flex-row md:items-center md:gap-6`} aria-label="Service navigation">
             {navItems.map(({ page, label }) => (
               <Link key={page} to={createPageUrl(page)}
-                className={`border-b-4 px-1 py-2 text-base font-bold no-underline ${currentPageName === page ? 'border-[#1d70b8] text-[#0b0c0c]' : 'border-transparent text-[#1d70b8] hover:underline'}`}>
+                className={`border-b-2 px-1 py-2 text-sm font-semibold no-underline ${currentPageName === page ? 'border-[#6c4ee3] text-[#2a2521]' : 'border-transparent text-[#675f58] hover:text-[#5b3fd0]'}`}>
                 {label}
               </Link>
             ))}
           </nav>
           <label className="relative hidden md:block">
             <span className="sr-only">Tax jurisdiction</span>
-            <select value={country} onChange={e => setCountry(e.target.value)} className="min-w-48 appearance-none border-2 border-[#0b0c0c] bg-white py-2 pl-3 pr-9 text-base">
+            <select value={country} onChange={e => setCountry(e.target.value)} className="min-w-48 appearance-none rounded-xl border border-[#cfc7be] bg-[#fbfaf7] py-2 pl-3 pr-9 text-sm">
               {Object.values(COUNTRIES).map(c => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 top-3 h-4 w-4" />
@@ -142,9 +142,9 @@ export default function Layout({ children, currentPageName }) {
         </div>
       </div>
 
-      <div className="border-b border-[#b1b4b6]">
-        <div className="gov-width-container py-3 text-sm text-[#505a5f]">
-          TaxSense is an independent service and is not affiliated with or endorsed by any government authority.
+      <div className="border-b border-[#f0d3c5] bg-[#fff5ef]">
+        <div className="gov-width-container py-3 text-xs leading-5 text-[#79452f]">
+          TaxSense is independent, is not a government service and does not provide professional tax advice. Seek advice from any suitably qualified professional before acting.
         </div>
       </div>
 

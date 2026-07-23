@@ -4,39 +4,39 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 180 5% 5%;
+    --background: 40 33% 98%;
+    --foreground: 30 10% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 180 5% 5%;
+    --card-foreground: 30 10% 14%;
     --popover: 0 0% 100%;
-    --popover-foreground: 180 5% 5%;
-    --primary: 207 73% 42%;
+    --popover-foreground: 30 10% 14%;
+    --primary: 252 70% 58%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 95%;
-    --secondary-foreground: 180 5% 5%;
-    --muted: 0 0% 95%;
-    --muted-foreground: 203 10% 34%;
-    --accent: 0 0% 95%;
-    --accent-foreground: 180 5% 5%;
+    --secondary: 258 35% 94%;
+    --secondary-foreground: 252 40% 28%;
+    --muted: 36 24% 94%;
+    --muted-foreground: 30 8% 42%;
+    --accent: 258 45% 95%;
+    --accent-foreground: 252 45% 30%;
     --destructive: 356 75% 41%;
     --destructive-foreground: 0 0% 100%;
-    --border: 200 3% 70%;
-    --input: 180 5% 5%;
-    --ring: 50 100% 50%;
-    --chart-1: 207 73% 42%;
-    --chart-2: 150 100% 22%;
+    --border: 30 15% 82%;
+    --input: 30 15% 65%;
+    --ring: 22 82% 65%;
+    --chart-1: 252 70% 58%;
+    --chart-2: 177 55% 32%;
     --chart-3: 356 75% 41%;
-    --chart-4: 45 100% 50%;
+    --chart-4: 22 82% 65%;
     --chart-5: 277 37% 46%;
-    --radius: 0;
-    --sidebar-background: 180 5% 5%;
-    --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 207 73% 42%;
+    --radius: 0.9rem;
+    --sidebar-background: 267 24% 14%;
+    --sidebar-foreground: 38 35% 96%;
+    --sidebar-primary: 252 70% 64%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 203 10% 22%;
+    --sidebar-accent: 266 22% 22%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 203 10% 34%;
-    --sidebar-ring: 50 100% 50%;
+    --sidebar-border: 266 18% 29%;
+    --sidebar-ring: 22 82% 65%;
   }
 
   * {
@@ -49,13 +49,13 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 16px;
     line-height: 1.5;
   }
 
   h1, h2, h3, h4 {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-weight: 700;
     letter-spacing: 0;
   }
@@ -65,11 +65,11 @@
   }
 
   button, a, input, textarea, select {
-    @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#ffdd00];
+    @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#f4a261]/45;
   }
 
   input, textarea, select {
-    @apply rounded-none border-2 border-[#0b0c0c] bg-white;
+    @apply rounded-xl border border-[#cfc7be] bg-white;
   }
 }
 
@@ -79,32 +79,32 @@
   }
 
   .premium-card {
-    @apply rounded-none border border-[#b1b4b6] bg-white shadow-none;
+    @apply rounded-2xl border border-[#ded7cf] bg-white shadow-sm;
   }
 
   .premium-label {
-    @apply text-sm font-bold text-[#505a5f];
+    @apply text-sm font-semibold text-[#756d65];
     text-transform: none;
     letter-spacing: 0;
   }
 
   .premium-button {
-    @apply inline-flex items-center justify-center gap-2 rounded-none bg-[#00703c] px-5 py-3 text-base font-bold text-white shadow-[0_2px_0_#002d18] transition-none hover:bg-[#005a30] hover:shadow-[0_2px_0_#002d18] active:translate-y-[2px] active:shadow-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#6c4ee3] px-5 py-3 text-base font-semibold text-white shadow-sm transition-colors hover:bg-[#5639cc] active:bg-[#482fb5];
   }
 
   .premium-button-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-none border-0 bg-[#f3f2f1] px-5 py-3 text-base font-bold text-[#0b0c0c] shadow-[0_2px_0_#929191] transition-none hover:bg-[#dbdad9] active:translate-y-[2px] active:shadow-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#d8d0c7] bg-white px-5 py-3 text-base font-semibold text-[#2a2521] shadow-sm transition-colors hover:bg-[#f4f0eb];
   }
 
   .gov-link {
-    @apply font-normal text-[#1d70b8] underline hover:text-[#003078];
+    @apply font-normal text-[#5b3fd0] underline hover:text-[#4327ad];
   }
 
   .gov-inset {
-    @apply border-l-[5px] border-[#b1b4b6] py-2 pl-4 text-[#505a5f];
+    @apply border-l-4 border-[#9c87ef] py-2 pl-4 text-[#675f58];
   }
 
   .gov-warning {
-    @apply border-l-[5px] border-[#ffdd00] bg-[#f3f2f1] px-4 py-3;
+    @apply rounded-r-xl border-l-4 border-[#ef8354] bg-[#fff1ea] px-4 py-3;
   }
 }

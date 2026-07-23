@@ -82,7 +82,7 @@ export default function ConsultantRequestModal({ consultant, onClose }) {
                 rows={4}
               />
             </div>
-            <label className="flex items-start gap-3 border-l-4 border-[#ffdd00] bg-[#f3f2f1] p-3 text-sm">
+            <label className="flex items-start gap-3 rounded-r-xl border-l-4 border-[#ef8354] bg-[#fff1ea] p-3 text-sm">
               <input type="checkbox" required checked={sharingAcknowledged} onChange={e => setSharingAcknowledged(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#1d70b8]" />
               <span>I understand that my contact details and message will be shared with the consultant I selected so they can respond to this request.</span>
             </label>

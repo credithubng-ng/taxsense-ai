@@ -14,8 +14,8 @@ const controllerConfigured = controller.name && controller.address && controller
 
 export default function Privacy() {
   return (
-    <div className="min-h-screen bg-white text-[#0b0c0c]">
-      <header className="border-b-[10px] border-[#1d70b8] bg-[#0b0c0c] text-white">
+    <div className="min-h-screen bg-[#fbfaf7] text-[#2a2521]">
+      <header className="border-b-4 border-[#6c4ee3] bg-[#241d2d] text-white">
         <div className="gov-width-container flex min-h-20 items-center">
           <Link to={createPageUrl('Landing')} className="inline-flex items-center gap-3 font-bold text-white no-underline">
             <span className="grid h-9 w-9 place-items-center border-2 border-white"><Bot className="h-5 w-5" /></span>
@@ -118,7 +118,7 @@ export default function Privacy() {
             </section>
           </article>
 
-          <aside className="h-fit border-t-[10px] border-[#1d70b8] bg-[#f3f2f1] p-5 lg:sticky lg:top-6">
+          <aside className="h-fit rounded-2xl border border-[#ded7cf] bg-white p-5 shadow-sm lg:sticky lg:top-6">
             <h2 className="text-xl font-bold">Contents</h2>
             <nav className="mt-4 grid gap-3">
               <a className="gov-link" href="#controller">Controller</a>

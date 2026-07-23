@@ -71,7 +71,7 @@ export default function TaxCalculators() {
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <div>
             <p className="text-sm font-semibold">{countryInfo.name} calculation context</p>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">Estimates currently reference {countryInfo.law}. Confirm the applicable period and rules before relying on a result.</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Estimates currently reference {countryInfo.law}. TaxSense is an information guide, not a qualified professional adviser. Confirm the applicable rules and obtain independent professional advice before acting.</p>
           </div>
         </div>
         <span className="mt-3 inline-block rounded-full bg-card px-3 py-1.5 text-[11px] font-semibold text-muted-foreground sm:mt-0">Estimate only</span>

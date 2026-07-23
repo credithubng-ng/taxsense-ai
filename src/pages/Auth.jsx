@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Bot, Building2, CheckCircle, Loader2 } from 'luc
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 
-const fieldClass = 'mt-2 block w-full max-w-xl border-2 border-[#0b0c0c] bg-white px-3 py-2.5 text-lg outline-none focus:border-[#0b0c0c] focus:shadow-[0_0_0_3px_#ffdd00]';
+const fieldClass = 'mt-2 block w-full max-w-xl rounded-xl border border-[#cfc7be] bg-white px-3 py-2.5 text-lg outline-none focus:border-[#8e79df] focus:shadow-[0_0_0_4px_rgba(142,121,223,0.14)]';
 
 function errorMessage(error, fallback) {
   return error?.response?.data?.message || error?.data?.message || error?.message || fallback;
@@ -128,8 +128,8 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#0b0c0c]">
-      <header className="border-b-[10px] border-[#1d70b8] bg-[#0b0c0c] text-white">
+    <div className="min-h-screen bg-[#fbfaf7] text-[#2a2521]">
+      <header className="border-b-4 border-[#6c4ee3] bg-[#241d2d] text-white">
         <div className="gov-width-container flex min-h-20 items-center">
           <Link to={createPageUrl('Landing')} className="inline-flex items-center gap-3 font-bold text-white no-underline">
             <span className="grid h-9 w-9 place-items-center border-2 border-white"><Bot className="h-5 w-5" /></span>
@@ -149,11 +149,11 @@ export default function Auth() {
               <>
                 <div className="mb-8 flex border-b border-[#b1b4b6]" role="tablist" aria-label="Account access">
                   <button type="button" onClick={() => chooseMode('signin')}
-                    className={`border-b-4 px-5 py-3 text-lg font-bold ${mode === 'signin' ? 'border-[#1d70b8] text-[#0b0c0c]' : 'border-transparent text-[#1d70b8] underline'}`}>
+                    className={`border-b-2 px-5 py-3 text-lg font-semibold ${mode === 'signin' ? 'border-[#6c4ee3] text-[#2a2521]' : 'border-transparent text-[#5b3fd0]'}`}>
                     Sign in
                   </button>
                   <button type="button" onClick={() => chooseMode('register')}
-                    className={`border-b-4 px-5 py-3 text-lg font-bold ${mode === 'register' ? 'border-[#1d70b8] text-[#0b0c0c]' : 'border-transparent text-[#1d70b8] underline'}`}>
+                    className={`border-b-2 px-5 py-3 text-lg font-semibold ${mode === 'register' ? 'border-[#6c4ee3] text-[#2a2521]' : 'border-transparent text-[#5b3fd0]'}`}>
                     Create an account
                   </button>
                 </div>
@@ -273,7 +273,7 @@ export default function Auth() {
             )}
           </section>
 
-          <aside className="h-fit border-t-[10px] border-[#1d70b8] bg-[#f3f2f1] p-6">
+          <aside className="h-fit rounded-2xl border border-[#ded7cf] bg-white p-6 shadow-sm">
             <h2 className="text-xl font-bold">Your account</h2>
             <ul className="mt-4 list-disc space-y-3 pl-5">
               <li>keeps your tax conversations together</li>
@@ -286,7 +286,7 @@ export default function Auth() {
         </div>
       </main>
 
-      <footer className="mt-12 border-t-[10px] border-[#1d70b8] bg-[#f3f2f1]">
+      <footer className="mt-12 border-t border-[#ded7cf] bg-[#f4f0eb]">
         <div className="gov-width-container py-8 text-sm text-[#505a5f]">
           <p>Do not share your password or security code with anyone.</p>
           <Link to={createPageUrl('Privacy')} className="gov-link mt-3 inline-block">Privacy notice</Link>

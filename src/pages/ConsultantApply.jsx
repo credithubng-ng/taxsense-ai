@@ -188,7 +188,7 @@ export default function ConsultantApply() {
               />
             </div>
 
-            <label className="flex items-start gap-3 border-l-4 border-[#ffdd00] bg-[#f3f2f1] p-4 text-sm">
+            <label className="flex items-start gap-3 rounded-r-xl border-l-4 border-[#ef8354] bg-[#fff1ea] p-4 text-sm">
               <input type="checkbox" required checked={form.privacy_acknowledged} onChange={e => setForm(p => ({ ...p, privacy_acknowledged: e.target.checked }))} className="mt-0.5 h-5 w-5 accent-[#1d70b8]" />
               <span>I have read the <Link to={createPageUrl('Privacy')} className="gov-link">privacy notice</Link> and understand that authorised administrators will review my contact details, credentials and professional history.</span>
             </label>

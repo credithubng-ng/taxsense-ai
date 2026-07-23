@@ -61,7 +61,7 @@ export default function DocumentUploader({ onDocumentsReady, disabled }) {
 
   return (
     <div className="space-y-2">
-      <label className="flex max-w-xl items-start gap-2 border-l-4 border-[#ffdd00] bg-[#f3f2f1] p-3 text-xs leading-5">
+      <label className="flex max-w-xl items-start gap-2 rounded-r-xl border-l-4 border-[#ef8354] bg-[#fff1ea] p-3 text-xs leading-5">
         <input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#1d70b8]" />
         <span>I am authorised to share this document and have removed identifiers and information that TaxSense does not need.</span>
       </label>

@@ -9,8 +9,8 @@ export default function Landing() {
   const [menuOpen, setMenuOpen] = React.useState(false);
 
   return (
-    <div className="min-h-screen bg-white text-[#0b0c0c]">
-      <header className="bg-[#0b0c0c] text-white">
+    <div className="min-h-screen bg-[#fbfaf7] text-[#2a2521]">
+      <header className="bg-[#241d2d] text-white">
         <div className="gov-width-container flex h-20 items-center justify-between">
           <a href="#top" className="inline-flex items-center gap-3 font-bold text-white no-underline">
             <span className="grid h-9 w-9 place-items-center border-2 border-white"><Bot className="h-5 w-5" /></span>
@@ -18,9 +18,9 @@ export default function Landing() {
           </a>
           <div className="flex items-center gap-5">
             <nav className="hidden gap-6 md:flex" aria-label="Public navigation">
-              <a href="#what-you-can-do" className="font-bold text-white underline hover:text-[#ffdd00]">What you can do</a>
-              <a href="#how-it-works" className="font-bold text-white underline hover:text-[#ffdd00]">How it works</a>
-              <a href="#help" className="font-bold text-white underline hover:text-[#ffdd00]">Help</a>
+              <a href="#what-you-can-do" className="font-semibold text-white hover:text-[#d8cff8]">What you can do</a>
+              <a href="#how-it-works" className="font-semibold text-white hover:text-[#d8cff8]">How it works</a>
+              <a href="#help" className="font-semibold text-white hover:text-[#d8cff8]">Help</a>
             </nav>
             <button onClick={() => setMenuOpen(v => !v)} className="p-2 md:hidden" aria-label="Toggle navigation">{menuOpen ? <X /> : <Menu />}</button>
           </div>
@@ -34,15 +34,15 @@ export default function Landing() {
         )}
       </header>
 
-      <div className="bg-[#1d70b8] text-white">
+      <div className="bg-[#6c4ee3] text-white">
         <div className="gov-width-container py-4">
           <p className="text-xl font-bold">Independent tax information and calculation service</p>
         </div>
       </div>
 
-      <div className="border-b border-[#b1b4b6]">
+      <div className="border-b border-[#ded7cf] bg-white">
         <div className="gov-width-container flex items-start gap-3 py-4 text-sm">
-          <strong className="bg-[#1d70b8] px-2 py-0.5 text-white">BETA</strong>
+          <strong className="rounded-full bg-[#ede9ff] px-3 py-1 text-[#4932a8]">BETA</strong>
           <p>This is a developing service. Your feedback will help us improve it.</p>
         </div>
       </div>
@@ -57,7 +57,7 @@ export default function Landing() {
             <button onClick={start} className="premium-button mt-8 text-lg">Start now <ArrowRight className="h-5 w-5" /></button>
             <p className="gov-inset mt-8 max-w-2xl">TaxSense provides information and estimates. It does not replace statutory guidance, tax filings or advice from a qualified professional.</p>
           </div>
-          <aside className="border-t-[10px] border-[#1d70b8] bg-[#f3f2f1] p-6">
+          <aside className="rounded-2xl border border-[#ded7cf] bg-white p-6 shadow-sm">
             <h2 className="text-xl font-bold">Before you start</h2>
             <p className="mt-4">You may need:</p>
             <ul className="mt-3 list-disc space-y-2 pl-5">
@@ -69,7 +69,7 @@ export default function Landing() {
           </aside>
         </section>
 
-        <section id="what-you-can-do" className="border-y border-[#b1b4b6] bg-[#f3f2f1]">
+        <section id="what-you-can-do" className="border-y border-[#e6ded5] bg-[#f4f0eb]">
           <div className="gov-width-container py-12 sm:py-16">
             <h2 className="text-3xl font-bold">What you can do</h2>
             <div className="mt-8 grid gap-8 md:grid-cols-3">
@@ -107,26 +107,26 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="help" className="border-t border-[#b1b4b6] bg-[#f3f2f1]">
+        <section id="help" className="border-t border-[#e6ded5] bg-[#fff5ef]">
           <div className="gov-width-container grid gap-8 py-12 md:grid-cols-2">
             <div><h2 className="text-3xl font-bold">Help and privacy</h2><p className="mt-4 leading-7">Do not upload documents containing information that is not needed for your question. Review files and remove unnecessary identifiers first.</p><Link to={createPageUrl('Privacy')} className="gov-link mt-4 inline-block">Read the privacy notice</Link></div>
-            <div className="border-l-[5px] border-[#1d70b8] pl-5">
-              <h3 className="text-xl font-bold">This is not a government service</h3>
-              <p className="mt-3 leading-7">TaxSense is independent and is not affiliated with or endorsed by HMRC, the Nigeria Revenue Service or any other government body.</p>
+            <div className="border-l-4 border-[#ef8354] pl-5">
+              <h3 className="text-xl font-bold">Independent information, not professional advice</h3>
+              <p className="mt-3 leading-7">TaxSense is not a government service or a qualified tax adviser. Get professional advice before acting. You may use any suitably qualified adviser and are never limited to professionals listed on TaxSense.</p>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t-[10px] border-[#1d70b8] bg-[#f3f2f1]">
+      <footer className="border-t border-[#ded7cf] bg-[#241d2d] text-[#e8e0ec]">
         <div className="gov-width-container py-10">
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
-            <Link to={createPageUrl('Privacy')} className="gov-link">Privacy</Link>
-            <a href="#help" className="gov-link">Accessibility</a>
-            <a href="#help" className="gov-link">Terms and conditions</a>
-            <a href="#help" className="gov-link">Contact</a>
+            <Link to={createPageUrl('Privacy')} className="text-[#d8cff8] underline">Privacy</Link>
+            <a href="#help" className="text-[#d8cff8] underline">Accessibility</a>
+            <a href="#help" className="text-[#d8cff8] underline">Terms and conditions</a>
+            <a href="#help" className="text-[#d8cff8] underline">Contact</a>
           </div>
-          <p className="mt-8 text-sm text-[#505a5f]">© 2026 TaxSense. Independent tax information service.</p>
+          <p className="mt-8 text-sm text-[#bdb2c7]">© 2026 TaxSense. Independent tax information guide.</p>
         </div>
       </footer>
     </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Button } from "@/components/ui/button";
 import { Copy, CheckCircle2, AlertCircle, Loader2, Clock, Calculator, ArrowRight } from 'lucide-react';
@@ -8,7 +8,6 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
 const FunctionDisplay = ({ toolCall }) => {
-  const [expanded, setExpanded] = useState(false);
   const name = toolCall?.name || 'Function';
   const status = toolCall?.status || 'pending';
   const results = toolCall?.results;
@@ -63,22 +62,22 @@ export default function MessageBubble({ message }) {
   const isUser = message.role === 'user';
   
   return (
-    <div className={cn("flex gap-4", isUser ? "justify-end" : "justify-start")}>
+    <div className={cn("flex gap-3 sm:gap-4", isUser ? "justify-end" : "justify-start")}>
       {!isUser && (
-        <div className="h-8 w-8 rounded-xl bg-emerald-100 flex items-center justify-center mt-0.5 shrink-0">
-          <div className="h-2 w-2 rounded-full bg-emerald-600" />
+        <div className="h-8 w-8 rounded-xl bg-[#ede9ff] flex items-center justify-center mt-0.5 shrink-0">
+          <div className="h-2.5 w-2.5 rounded-full bg-[#6c4ee3]" />
         </div>
       )}
-      <div className={cn("max-w-[80%]", isUser ? "flex flex-col items-end" : "flex-1")}>
+      <div className={cn("max-w-[88%]", isUser ? "flex flex-col items-end" : "min-w-0 flex-1")}>
         {message.content && (
           <div className={cn(
-            isUser ? "bg-slate-100 text-slate-900 rounded-2xl px-4 py-3" : "text-slate-900"
+            isUser ? "bg-[#eeeaf8] text-[#2d2733] rounded-2xl rounded-br-md px-4 py-3" : "text-[#2a2521]"
           )}>
             {isUser ? (
               <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.content}</p>
             ) : (
               <ReactMarkdown 
-                className="text-sm prose prose-sm prose-slate max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 prose-table:border-collapse prose-table:w-full prose-thead:bg-slate-100 prose-th:border prose-th:border-slate-300 prose-th:px-4 prose-th:py-3 prose-th:font-bold prose-th:text-left prose-td:border prose-td:border-slate-300 prose-td:px-4 prose-td:py-3 prose-tr:border-slate-200"
+                className="text-[15px] prose prose-sm prose-stone max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 prose-table:border-collapse prose-table:w-full prose-thead:bg-[#f4f0eb] prose-th:border prose-th:border-[#d8d0c7] prose-th:px-4 prose-th:py-3 prose-th:font-bold prose-th:text-left prose-td:border prose-td:border-[#d8d0c7] prose-td:px-4 prose-td:py-3 prose-tr:border-[#ded7cf]"
                 components={{
                   code: ({ inline, className, children, ...props }) => {
                     const match = /language-(\w+)/.exec(className || '');
@@ -106,7 +105,7 @@ export default function MessageBubble({ message }) {
                     );
                   },
                   a: ({ children, ...props }) => (
-                    <a {...props} target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700">{children}</a>
+                    <a {...props} target="_blank" rel="noopener noreferrer" className="text-[#5b3fd0] underline hover:text-[#4327ad]">{children}</a>
                   ),
                   p: ({ children }) => <p className="my-2 leading-relaxed">{children}</p>,
                   ul: ({ children }) => <ul className="my-2 ml-4 list-disc">{children}</ul>,
@@ -131,21 +130,21 @@ export default function MessageBubble({ message }) {
                       return (
                         <Link
                           to={createPageUrl('TaxCalculators')}
-                          className="flex items-center gap-3 mt-3 p-3 bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition-colors no-underline group"
+                          className="flex items-center gap-3 mt-3 p-3 bg-[#f3f0ff] border border-[#d8cff8] rounded-xl hover:bg-[#ebe6ff] transition-colors no-underline group"
                         >
-                          <div className="h-8 w-8 rounded-lg bg-emerald-600 flex items-center justify-center flex-shrink-0">
+                          <div className="h-8 w-8 rounded-lg bg-[#6c4ee3] flex items-center justify-center flex-shrink-0">
                             <Calculator className="h-4 w-4 text-white" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-xs font-semibold text-emerald-800">Try it yourself</p>
-                            <p className="text-xs text-emerald-700">Open the <strong>{matchedCalc}</strong> →</p>
+                            <p className="text-xs font-semibold text-[#4932a8]">Try it yourself</p>
+                            <p className="text-xs text-[#5b3fd0]">Open the <strong>{matchedCalc}</strong> →</p>
                           </div>
-                          <ArrowRight className="h-4 w-4 text-emerald-600 group-hover:translate-x-0.5 transition-transform" />
+                          <ArrowRight className="h-4 w-4 text-[#6c4ee3] group-hover:translate-x-0.5 transition-transform" />
                         </Link>
                       );
                     }
                     return (
-                      <blockquote className="border-l-2 border-emerald-300 pl-3 my-2 text-slate-600">
+                      <blockquote className="border-l-2 border-[#a999e8] pl-3 my-2 text-[#675f58]">
                         {children}
                       </blockquote>
                     );

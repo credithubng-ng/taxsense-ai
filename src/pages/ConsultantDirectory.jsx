@@ -48,7 +48,7 @@ export default function ConsultantDirectory() {
 
       <div className="flex items-start gap-3 rounded-2xl border border-primary/15 bg-accent/55 p-4">
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-        <div><p className="text-sm font-semibold">Approved profiles</p><p className="mt-1 text-xs leading-5 text-muted-foreground">TaxSense reviews submitted credentials before publication. You should still perform your own checks before engaging a professional.</p></div>
+        <div><p className="text-sm font-semibold">A directory, not a recommendation</p><p className="mt-1 text-xs leading-5 text-muted-foreground">TaxSense reviews submitted information before publication but does not guarantee or professionally endorse a consultant. Perform your own checks and choose any suitably qualified adviser—you are not limited to those listed here.</p></div>
       </div>
 
       <div className="premium-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
