@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
-  Building2, Calculator, ChevronRight, ClipboardList, Info,
-  PiggyBank, Shield, ShoppingCart, Users
+  Building2, Calculator, ChevronDown, ChevronRight, ClipboardList, Globe2,
+  Info, PiggyBank, Shield, ShoppingCart, Users
 } from 'lucide-react';
 import PAYECalculator from '@/components/calculators/PAYECalculator';
 import VATCalculator from '@/components/calculators/VATCalculator';
@@ -56,14 +56,20 @@ export default function TaxCalculators() {
             Choose a calculator, enter your details and review the assumptions and breakdown before making a decision.
           </p>
         </div>
-        <div className="inline-flex rounded-xl border border-border bg-card p-1.5 shadow-sm">
-          {jurisdictions.map(c => (
-            <button key={c.code} onClick={() => setCountry(c.code)}
-              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${country === c.code ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-              {c.flag} {c.name}
-            </button>
-          ))}
-        </div>
+        <label className="relative inline-flex w-fit items-center rounded-xl border border-border bg-card shadow-sm">
+          <span className="sr-only">Change calculation jurisdiction</span>
+          <Globe2 className="pointer-events-none absolute left-3 h-4 w-4 text-primary" />
+          <select
+            value={country}
+            onChange={event => setCountry(event.target.value)}
+            className="appearance-none rounded-xl border-0 bg-transparent py-3 pl-10 pr-10 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+          >
+            {jurisdictions.map(item => (
+              <option key={item.code} value={item.code}>{item.flag} {item.name}</option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-muted-foreground" />
+        </label>
       </div>
 
       <div className="rounded-2xl border border-primary/15 bg-accent/55 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">

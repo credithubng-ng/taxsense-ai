@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { MapPin, Search, ExternalLink, Linkedin, ShieldCheck, BriefcaseBusiness } from 'lucide-react';
+import { MapPin, Search, ExternalLink, Linkedin, ShieldCheck, BriefcaseBusiness, ChevronDown, Globe2 } from 'lucide-react';
 import ConsultantRequestModal from '../components/consultants/ConsultantRequestModal';
 import { useCountry } from '@/hooks/useCountry';
 import { CONSULTANT_FIELDS } from '@/lib/consultantFields';
@@ -43,14 +43,20 @@ export default function ConsultantDirectory() {
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Find an approved consultant.</h1>
           <p className="mt-3 leading-7 text-muted-foreground">Browse approved consultants by country, field and location, then send a consultation request.</p>
         </div>
-        <div className="inline-flex rounded-xl border border-border bg-card p-1.5 shadow-sm" aria-label="Consultant country">
-          {jurisdictions.map(option => (
-            <button key={option.code} onClick={() => setCountry(option.code)}
-              className={`rounded-lg px-4 py-2 text-sm font-bold ${country === option.code ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
-              {option.flag} {option.name}
-            </button>
-          ))}
-        </div>
+        <label className="relative inline-flex w-fit items-center rounded-xl border border-border bg-card shadow-sm">
+          <span className="sr-only">Change consultant jurisdiction</span>
+          <Globe2 className="pointer-events-none absolute left-3 h-4 w-4 text-primary" />
+          <select
+            value={country}
+            onChange={event => setCountry(event.target.value)}
+            className="appearance-none rounded-xl border-0 bg-transparent py-3 pl-10 pr-10 text-sm font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+          >
+            {jurisdictions.map(item => (
+              <option key={item.code} value={item.code}>{item.flag} {item.name}</option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-muted-foreground" />
+        </label>
       </div>
 
       <div className="flex items-start gap-3 rounded-2xl border border-primary/15 bg-accent/55 p-4">
