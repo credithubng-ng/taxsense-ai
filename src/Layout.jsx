@@ -1,9 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import {
   ArrowLeft, Bot, BriefcaseBusiness, Calculator, ChevronDown, LayoutDashboard, Loader2,
-  LogOut, Menu, MessageSquare, ShieldAlert, ShieldCheck, Users, X
+  LogOut, MessageSquare, ShieldAlert, ShieldCheck, Users, X
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useCountry, COUNTRIES } from '@/hooks/useCountry';
@@ -140,9 +140,11 @@ function AdminShell({ children, user }) {
 export default function Layout({ children, currentPageName }) {
   const [user, setUser] = React.useState(null);
   const [authChecked, setAuthChecked] = React.useState(false);
-  const [menuOpen, setMenuOpen] = React.useState(false);
   const [hasConsultantAccess, setHasConsultantAccess] = React.useState(false);
   const [country, setCountry] = useCountry();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isChildPage = location.pathname !== '/';
 
   React.useEffect(() => {
     base44.auth.me()
@@ -211,18 +213,24 @@ export default function Layout({ children, currentPageName }) {
     <div className="min-h-screen bg-background text-foreground pt-[env(safe-area-inset-top)] pb-[calc(4rem_+_env(safe-area-inset-bottom))] md:pb-0">
       <header className="bg-[#241d2d] text-white">
         <div className="gov-width-container flex h-20 items-center justify-between gap-4">
-          <TaxSenseWordmark inverse />
+          <div className="flex items-center gap-1">
+            {isChildPage && (
+              <button type="button" onClick={() => navigate(-1)} className="-ml-2 flex h-11 w-11 items-center justify-center rounded-xl text-white hover:bg-white/10 md:hidden" aria-label="Go back">
+                <ArrowLeft className="h-6 w-6" />
+              </button>
+            )}
+            <TaxSenseWordmark inverse />
+          </div>
           <div className="flex items-center gap-4">
             <span className="hidden text-sm sm:inline">{user?.full_name || user?.email}</span>
             <button onClick={() => base44.auth.logout()} className="inline-flex items-center gap-2 font-semibold text-white hover:text-[#d8cff8]"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Sign out</span></button>
-            <button onClick={() => setMenuOpen(v => !v)} className="p-2 md:hidden" aria-label="Toggle navigation">{menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}</button>
           </div>
         </div>
       </header>
 
-      <div className={`${menuOpen ? 'block' : 'hidden'} border-b border-border bg-card text-card-foreground md:block`}>
+      <div className="hidden border-b border-border bg-card text-card-foreground md:block">
         <div className="gov-width-container flex flex-col justify-between gap-3 py-3 md:min-h-16 md:flex-row md:items-center">
-          <nav className={`${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 md:flex md:flex-row md:items-center md:gap-6`} aria-label="Service navigation">
+          <nav className="flex flex-col gap-1 md:flex-row md:items-center md:gap-6" aria-label="Service navigation">
             {navItems.map(({ page, label }) => (
               <Link key={page} to={createPageUrl(page)}
                 className={`border-b-2 px-1 py-2 text-sm font-semibold no-underline ${currentPageName === page ? 'border-[#6c4ee3] text-[#2a2521]' : 'border-transparent text-[#675f58] hover:text-[#5b3fd0]'}`}>
