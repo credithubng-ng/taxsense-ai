@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { Calculator, Users, ShoppingCart, Building2, ChevronRight, PiggyBank, ClipboardList, Shield } from 'lucide-react';
+import {
+  Building2, ChevronRight, ClipboardList, Info,
+  PiggyBank, Shield, ShoppingCart, Users
+} from 'lucide-react';
 import PAYECalculator from '@/components/calculators/PAYECalculator';
 import VATCalculator from '@/components/calculators/VATCalculator';
 import CITCalculator from '@/components/calculators/CITCalculator';
@@ -12,97 +15,105 @@ import UKCITCalculator from '@/components/calculators/uk/UKCITCalculator';
 import { useCountry, COUNTRIES } from '@/hooks/useCountry';
 
 const NG_CALCULATORS = [
-  { id: 'paye', label: 'PAYE Calculator', icon: Users, description: 'Personal Income Tax for employees', color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-200', component: PAYECalculator },
-  { id: 'vat', label: 'VAT Calculator', icon: ShoppingCart, description: 'Value Added Tax on goods & services', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', component: VATCalculator },
-  { id: 'cit', label: 'CIT Calculator', icon: Building2, description: 'Companies Income Tax + Development Levy', color: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-200', component: CITCalculator },
-  { id: 'selfassessment', label: 'Self Assessment', icon: ClipboardList, description: 'Annual tax filing for multiple income sources', color: 'text-rose-600', bg: 'bg-rose-50', border: 'border-rose-200', component: SelfAssessmentCalculator },
-  { id: 'pension', label: 'Pension Calculator', icon: PiggyBank, description: 'CPS mandatory + voluntary contributions', color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-200', component: PensionCalculator },
+  { id: 'paye', label: 'PAYE', icon: Users, description: 'Employment income estimate', component: PAYECalculator },
+  { id: 'vat', label: 'VAT', icon: ShoppingCart, description: 'Add or extract VAT', component: VATCalculator },
+  { id: 'cit', label: 'Company tax', icon: Building2, description: 'CIT and development levy', component: CITCalculator },
+  { id: 'selfassessment', label: 'Self-assessment', icon: ClipboardList, description: 'Multiple income sources', component: SelfAssessmentCalculator },
+  { id: 'pension', label: 'Pension', icon: PiggyBank, description: 'Contribution planning', component: PensionCalculator },
 ];
 
 const UK_CALCULATORS = [
-  { id: 'uk_income', label: 'Income Tax (PAYE)', icon: Users, description: 'Personal income tax for employees', color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-200', component: UKIncomeTaxCalculator },
-  { id: 'uk_nic', label: 'National Insurance', icon: Shield, description: 'Class 1 employee NICs', color: 'text-indigo-600', bg: 'bg-indigo-50', border: 'border-indigo-200', component: UKNICCalculator },
-  { id: 'uk_vat', label: 'VAT Calculator', icon: ShoppingCart, description: 'VAT at 20% / 5% / 0%', color: 'text-cyan-600', bg: 'bg-cyan-50', border: 'border-cyan-200', component: UKVATCalculator },
-  { id: 'uk_cit', label: 'Corporation Tax', icon: Building2, description: 'CT with small profits & marginal relief', color: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-200', component: UKCITCalculator },
+  { id: 'uk_income', label: 'Income tax', icon: Users, description: 'Employment income estimate', component: UKIncomeTaxCalculator },
+  { id: 'uk_nic', label: 'National Insurance', icon: Shield, description: 'Class 1 employee NICs', component: UKNICCalculator },
+  { id: 'uk_vat', label: 'VAT', icon: ShoppingCart, description: 'Standard and reduced rates', component: UKVATCalculator },
+  { id: 'uk_cit', label: 'Corporation tax', icon: Building2, description: 'Profit-based estimate', component: UKCITCalculator },
 ];
 
 export default function TaxCalculators() {
   const [country, setCountry] = useCountry();
   const calculators = country === 'UK' ? UK_CALCULATORS : NG_CALCULATORS;
   const countryInfo = COUNTRIES[country];
-
   const [active, setActive] = useState(calculators[0].id);
-  const current = calculators.find(c => c.id === active) || calculators[0];
-  const ActiveComponent = current?.component;
   const panelRef = React.useRef(null);
 
-  // Reset active calculator when country changes
-  React.useEffect(() => { setActive(calculators[0].id); }, [country]);
+  React.useEffect(() => setActive(calculators[0].id), [country]);
 
-  const handleSelect = (id) => {
+  const current = calculators.find(c => c.id === active) || calculators[0];
+  const ActiveComponent = current.component;
+
+  const handleSelect = id => {
     setActive(id);
-    if (window.innerWidth < 640) {
-      setTimeout(() => { panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
-    }
+    if (window.innerWidth < 640) setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div>
-        <div className="flex items-center gap-3 mb-1">
-          <Calculator className="w-6 h-6 text-emerald-600" />
-          <h1 className="text-2xl font-bold text-slate-900">Tax Calculators</h1>
+    <div className="space-y-8 pb-20 md:pb-0">
+      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="max-w-2xl">
+          <p className="premium-label">Calculation workspace</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Understand how your estimate is built.</h1>
+          <p className="mt-3 leading-7 text-muted-foreground">
+            Choose a calculator, enter your details and review the assumptions and breakdown before making a decision.
+          </p>
         </div>
-        <p className="text-slate-500 text-sm ml-9">Real-time calculations based on the <strong>{countryInfo.law}</strong></p>
-      </div>
-
-      {/* Country Toggle */}
-      <div className="flex items-center gap-3 bg-white rounded-xl border border-slate-200 p-2 shadow-sm">
-        <span className="text-xs font-semibold text-slate-500 px-2">Country:</span>
-        {Object.values(COUNTRIES).map(c => (
-          <button key={c.code} onClick={() => setCountry(c.code)}
-            className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-medium transition-all ${
-              country === c.code ? `${c.code === 'UK' ? 'bg-blue-600' : 'bg-emerald-600'} text-white` : 'text-slate-600 hover:bg-slate-50'
-            }`}>
-            <span className="text-lg">{c.flag}</span>
-            <span>{c.name}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Tab Selector */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {calculators.map(calc => {
-          const Icon = calc.icon;
-          const isActive = active === calc.id;
-          return (
-            <button key={calc.id} onClick={() => handleSelect(calc.id)}
-              className={`flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
-                isActive ? `${calc.bg} ${calc.border} shadow-sm` : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-              }`}>
-              <div className={`p-2 rounded-lg ${isActive ? calc.bg : 'bg-slate-100'}`}>
-                <Icon className={`w-5 h-5 ${isActive ? calc.color : 'text-slate-500'}`} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className={`font-semibold text-sm ${isActive ? 'text-slate-900' : 'text-slate-700'}`}>{calc.label}</p>
-                <p className="text-xs text-slate-500 truncate">{calc.description}</p>
-              </div>
-              {isActive && <ChevronRight className={`w-4 h-4 shrink-0 ${calc.color}`} />}
+        <div className="inline-flex rounded-xl border border-border bg-card p-1.5 shadow-sm">
+          {Object.values(COUNTRIES).map(c => (
+            <button key={c.code} onClick={() => setCountry(c.code)}
+              className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${country === c.code ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
+              {c.flag} {c.name}
             </button>
-          );
-        })}
+          ))}
+        </div>
       </div>
 
-      {/* Calculator Panel */}
-      <div ref={panelRef} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
-          {current && <current.icon className={`w-5 h-5 ${current.color}`} />}
+      <div className="rounded-2xl border border-primary/15 bg-accent/55 p-4 sm:flex sm:items-center sm:justify-between sm:gap-4">
+        <div className="flex items-start gap-3">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <div>
-            <h2 className="text-lg font-bold text-slate-900">{current?.label}</h2>
-            <p className="text-xs text-slate-500">{current?.description}</p>
+            <p className="text-sm font-semibold">{countryInfo.name} calculation context</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">Estimates currently reference {countryInfo.law}. Confirm the applicable period and rules before relying on a result.</p>
           </div>
         </div>
-        {ActiveComponent && <ActiveComponent />}
+        <span className="mt-3 inline-block rounded-full bg-card px-3 py-1.5 text-[11px] font-semibold text-muted-foreground sm:mt-0">Estimate only</span>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside>
+          <p className="premium-label mb-3 px-1">Choose calculator</p>
+          <div className="space-y-2">
+            {calculators.map(calc => {
+              const Icon = calc.icon;
+              const selected = current.id === calc.id;
+              return (
+                <button key={calc.id} onClick={() => handleSelect(calc.id)}
+                  className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-all ${
+                    selected ? 'border-primary bg-primary text-primary-foreground shadow-lg' : 'border-border bg-card hover:border-primary/30'
+                  }`}>
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${selected ? 'bg-primary-foreground/10' : 'bg-accent text-accent-foreground'}`}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{calc.label}</span>
+                    <span className={`mt-0.5 block truncate text-xs ${selected ? 'text-primary-foreground/60' : 'text-muted-foreground'}`}>{calc.description}</span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 opacity-55" />
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        <section ref={panelRef} className="premium-card overflow-hidden">
+          <div className="border-b border-border bg-card px-5 py-5 sm:px-7">
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground"><current.icon className="h-4 w-4" /></span>
+              <div><h2 className="text-lg font-semibold">{current.label}</h2><p className="mt-0.5 text-xs text-muted-foreground">{current.description}</p></div>
+            </div>
+          </div>
+          <div className="bg-card p-5 sm:p-7">
+            <ActiveComponent />
+          </div>
+        </section>
       </div>
     </div>
   );
