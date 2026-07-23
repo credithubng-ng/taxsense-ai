@@ -1,9 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { createPageUrl } from '../utils';
 import { Shield, MessageSquare, Calculator, Lightbulb, ArrowRight, CheckCircle, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { base44 } from '@/api/base44Client';
+
+const openAuth = () => window.location.assign(createPageUrl('Auth'));
 
 export default function Onboarding() {
   return (
@@ -18,14 +18,14 @@ export default function Onboarding() {
           <div className="flex gap-3">
             <Button
               variant="outline"
-              onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
+              onClick={openAuth}
               className="gap-2"
             >
               <LogIn className="w-4 h-4" />
               Sign In
             </Button>
             <Button
-              onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
+              onClick={openAuth}
               className="bg-emerald-600 hover:bg-emerald-700"
             >
               Sign Up Free
@@ -41,7 +41,7 @@ export default function Onboarding() {
           <p className="text-xl text-slate-600 mb-8">Get instant guidance on Nigerian tax laws, compliance, and optimization</p>
           <div className="flex gap-3 justify-center">
             <Button
-              onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
+              onClick={openAuth}
               size="lg"
               className="bg-emerald-600 hover:bg-emerald-700 gap-2"
             >
@@ -134,7 +134,7 @@ export default function Onboarding() {
         <div className="text-center mt-12">
           <p className="text-slate-600 mb-6">Ready to master your Nigerian taxes?</p>
           <Button
-            onClick={() => base44.auth.redirectToLogin(createPageUrl('Home'))}
+            onClick={openAuth}
             size="lg"
             className="bg-emerald-600 hover:bg-emerald-700 gap-2"
           >

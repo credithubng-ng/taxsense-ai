@@ -1,0 +1,237 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Bot, CheckCircle, Loader2 } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { createPageUrl } from '@/utils';
+
+const fieldClass = 'mt-2 block w-full max-w-xl border-2 border-[#0b0c0c] bg-white px-3 py-2.5 text-lg outline-none focus:border-[#0b0c0c] focus:shadow-[0_0_0_3px_#ffdd00]';
+
+function errorMessage(error, fallback) {
+  return error?.response?.data?.message || error?.data?.message || error?.message || fallback;
+}
+
+export default function Auth() {
+  const [mode, setMode] = React.useState('signin');
+  const [step, setStep] = React.useState('details');
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [confirmPassword, setConfirmPassword] = React.useState('');
+  const [otp, setOtp] = React.useState('');
+  const [error, setError] = React.useState('');
+  const [notice, setNotice] = React.useState('');
+  const [busy, setBusy] = React.useState(false);
+
+  const resetMessages = () => {
+    setError('');
+    setNotice('');
+  };
+
+  const chooseMode = nextMode => {
+    setMode(nextMode);
+    setStep('details');
+    setOtp('');
+    resetMessages();
+  };
+
+  const finishLogin = () => {
+    window.location.assign(createPageUrl('Home'));
+  };
+
+  const submitDetails = async event => {
+    event.preventDefault();
+    resetMessages();
+
+    if (mode === 'register' && password !== confirmPassword) {
+      setError('The passwords do not match.');
+      return;
+    }
+
+    setBusy(true);
+    try {
+      if (mode === 'signin') {
+        await base44.auth.loginViaEmailPassword(email.trim(), password);
+        finishLogin();
+        return;
+      }
+
+      await base44.auth.register({ email: email.trim(), password });
+      setStep('verify');
+      setNotice('We sent a 6-digit security code to your email address.');
+    } catch (authError) {
+      setError(errorMessage(authError, mode === 'signin'
+        ? 'We could not sign you in. Check your details and try again.'
+        : 'We could not create your account. Check your details and try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verifyAccount = async event => {
+    event.preventDefault();
+    resetMessages();
+    setBusy(true);
+    try {
+      await base44.auth.verifyOtp({ email: email.trim(), otpCode: otp.trim() });
+      await base44.auth.loginViaEmailPassword(email.trim(), password);
+      finishLogin();
+    } catch (authError) {
+      setError(errorMessage(authError, 'The security code is incorrect or has expired.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resendCode = async () => {
+    resetMessages();
+    setBusy(true);
+    try {
+      await base44.auth.resendOtp(email.trim());
+      setNotice('A new security code has been sent to your email address.');
+    } catch (authError) {
+      setError(errorMessage(authError, 'We could not send a new code. Try again.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const requestReset = async event => {
+    event.preventDefault();
+    resetMessages();
+    setBusy(true);
+    try {
+      await base44.auth.resetPasswordRequest(email.trim());
+      setNotice('If an account exists for this email address, password-reset instructions will be sent to it.');
+    } catch {
+      setNotice('If an account exists for this email address, password-reset instructions will be sent to it.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-[#0b0c0c]">
+      <header className="border-b-[10px] border-[#1d70b8] bg-[#0b0c0c] text-white">
+        <div className="gov-width-container flex min-h-20 items-center">
+          <Link to={createPageUrl('Landing')} className="inline-flex items-center gap-3 font-bold text-white no-underline">
+            <span className="grid h-9 w-9 place-items-center border-2 border-white"><Bot className="h-5 w-5" /></span>
+            <span className="text-2xl">TaxSense</span>
+          </Link>
+        </div>
+      </header>
+
+      <main className="gov-width-container py-10 sm:py-14">
+        <Link to={createPageUrl('Landing')} className="gov-link inline-flex items-center gap-2">
+          <ArrowLeft className="h-4 w-4" /> Back
+        </Link>
+
+        <div className="mt-8 grid gap-12 lg:grid-cols-[minmax(0,640px)_minmax(260px,1fr)]">
+          <section>
+            {step === 'details' && mode !== 'reset' && (
+              <>
+                <div className="mb-8 flex border-b border-[#b1b4b6]" role="tablist" aria-label="Account access">
+                  <button type="button" onClick={() => chooseMode('signin')}
+                    className={`border-b-4 px-5 py-3 text-lg font-bold ${mode === 'signin' ? 'border-[#1d70b8] text-[#0b0c0c]' : 'border-transparent text-[#1d70b8] underline'}`}>
+                    Sign in
+                  </button>
+                  <button type="button" onClick={() => chooseMode('register')}
+                    className={`border-b-4 px-5 py-3 text-lg font-bold ${mode === 'register' ? 'border-[#1d70b8] text-[#0b0c0c]' : 'border-transparent text-[#1d70b8] underline'}`}>
+                    Create an account
+                  </button>
+                </div>
+
+                <h1 className="text-4xl font-bold leading-tight">{mode === 'signin' ? 'Sign in to TaxSense' : 'Create your TaxSense account'}</h1>
+                <p className="mt-5 text-lg">
+                  {mode === 'signin'
+                    ? 'Use the email address and password for your TaxSense account.'
+                    : 'Create an account to save conversations, calculations and consultant requests.'}
+                </p>
+
+                {error && <div className="mt-7 border-l-[5px] border-[#d4351c] bg-[#f3f2f1] p-4" role="alert"><strong>There is a problem</strong><p className="mt-1">{error}</p></div>}
+
+                <form onSubmit={submitDetails} className="mt-8 space-y-7">
+                  <label className="block font-bold">
+                    Email address
+                    <span className="mt-1 block font-normal text-[#505a5f]">We will only use this to provide and secure your account.</span>
+                    <input className={fieldClass} type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required />
+                  </label>
+
+                  <label className="block font-bold">
+                    Password
+                    {mode === 'register' && <span className="mt-1 block font-normal text-[#505a5f]">Use at least 8 characters and avoid a password used elsewhere.</span>}
+                    <input className={fieldClass} type="password" minLength={8} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={event => setPassword(event.target.value)} required />
+                  </label>
+
+                  {mode === 'register' && (
+                    <label className="block font-bold">
+                      Confirm password
+                      <input className={fieldClass} type="password" minLength={8} autoComplete="new-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required />
+                    </label>
+                  )}
+
+                  <button className="premium-button text-lg" disabled={busy}>
+                    {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowRight className="h-5 w-5" />}
+                    {mode === 'signin' ? 'Sign in' : 'Continue'}
+                  </button>
+                </form>
+
+                {mode === 'signin' && (
+                  <button type="button" onClick={() => chooseMode('reset')} className="gov-link mt-7">Forgotten your password?</button>
+                )}
+              </>
+            )}
+
+            {step === 'verify' && (
+              <>
+                <h1 className="text-4xl font-bold leading-tight">Check your email</h1>
+                <p className="mt-5 text-lg">Enter the security code sent to <strong>{email}</strong>.</p>
+                {notice && <div className="gov-inset mt-7" role="status">{notice}</div>}
+                {error && <div className="mt-7 border-l-[5px] border-[#d4351c] bg-[#f3f2f1] p-4" role="alert"><strong>There is a problem</strong><p className="mt-1">{error}</p></div>}
+                <form onSubmit={verifyAccount} className="mt-8 space-y-7">
+                  <label className="block font-bold">
+                    Security code
+                    <span className="mt-1 block font-normal text-[#505a5f]">The code contains 6 digits.</span>
+                    <input className={`${fieldClass} max-w-48 tracking-[0.25em]`} type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} onChange={event => setOtp(event.target.value.replace(/\D/g, ''))} required />
+                  </label>
+                  <button className="premium-button text-lg" disabled={busy}>{busy && <Loader2 className="h-5 w-5 animate-spin" />}Confirm and continue</button>
+                </form>
+                <div className="mt-7 flex flex-wrap gap-5">
+                  <button type="button" onClick={resendCode} className="gov-link" disabled={busy}>Send a new code</button>
+                  <button type="button" onClick={() => setStep('details')} className="gov-link">Change email address</button>
+                </div>
+              </>
+            )}
+
+            {step === 'details' && mode === 'reset' && (
+              <>
+                <h1 className="text-4xl font-bold leading-tight">Reset your password</h1>
+                <p className="mt-5 text-lg">Enter your email address and we will send instructions if it matches a TaxSense account.</p>
+                {notice && <div className="mt-7 flex items-start gap-3 border-l-[5px] border-[#00703c] bg-[#f3f2f1] p-4" role="status"><CheckCircle className="mt-0.5 h-5 w-5 text-[#00703c]" /><p>{notice}</p></div>}
+                <form onSubmit={requestReset} className="mt-8 space-y-7">
+                  <label className="block font-bold">Email address<input className={fieldClass} type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required /></label>
+                  <button className="premium-button text-lg" disabled={busy}>{busy && <Loader2 className="h-5 w-5 animate-spin" />}Send reset instructions</button>
+                </form>
+                <button type="button" onClick={() => chooseMode('signin')} className="gov-link mt-7">Return to sign in</button>
+              </>
+            )}
+          </section>
+
+          <aside className="h-fit border-t-[10px] border-[#1d70b8] bg-[#f3f2f1] p-6">
+            <h2 className="text-xl font-bold">Your account</h2>
+            <ul className="mt-4 list-disc space-y-3 pl-5">
+              <li>keeps your tax conversations together</li>
+              <li>saves your calculation history</li>
+              <li>protects access with email verification</li>
+            </ul>
+            <p className="gov-inset mt-6">TaxSense is an independent service. It is not a government account or tax-authority login.</p>
+          </aside>
+        </div>
+      </main>
+
+      <footer className="mt-12 border-t-[10px] border-[#1d70b8] bg-[#f3f2f1]">
+        <div className="gov-width-container py-8 text-sm text-[#505a5f]">
+          Do not share your password or security code with anyone.
+        </div>
+      </footer>
+    </div>
+  );
+}

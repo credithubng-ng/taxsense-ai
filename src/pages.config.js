@@ -48,6 +48,7 @@
  * The mainPage value must match a key in the PAGES object exactly.
  */
 import AdminDashboard from './pages/AdminDashboard';
+import Auth from './pages/Auth';
 import ConsultantApply from './pages/ConsultantApply';
 import ConsultantDirectory from './pages/ConsultantDirectory';
 import Landing from './pages/Landing';
@@ -59,6 +60,7 @@ import __Layout from './Layout.jsx';
 
 export const PAGES = {
     "AdminDashboard": AdminDashboard,
+    "Auth": Auth,
     "ConsultantApply": ConsultantApply,
     "ConsultantDirectory": ConsultantDirectory,
     "Landing": Landing,

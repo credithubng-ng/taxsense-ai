@@ -61,7 +61,7 @@ export default function Layout({ children, currentPageName }) {
   }, []);
 
   const isAdmin = user?.role === 'admin';
-  const isPublicPage = currentPageName === 'Landing' || currentPageName === 'Onboarding';
+  const isPublicPage = currentPageName === 'Landing' || currentPageName === 'Onboarding' || currentPageName === 'Auth';
 
   React.useEffect(() => {
     if (!authChecked || isPublicPage) return;

@@ -1,9 +1,8 @@
 import React from 'react';
 import { createPageUrl } from '@/utils';
 import { ArrowRight, Bot, Calculator, Menu, MessageSquare, Users, X } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
 
-const start = () => base44.auth.redirectToLogin(createPageUrl('Home'));
+const start = () => window.location.assign(createPageUrl('Auth'));
 
 export default function Landing() {
   const [menuOpen, setMenuOpen] = React.useState(false);
