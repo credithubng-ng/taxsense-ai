@@ -11,6 +11,7 @@ export default function ConsultantRequestModal({ consultant, onClose }) {
   const [form, setForm] = useState({ user_name: '', user_email: '', user_phone: '', message: '' });
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sharingAcknowledged, setSharingAcknowledged] = useState(false);
 
   useEffect(() => {
     base44.auth.me().then(user => {
@@ -81,6 +82,10 @@ export default function ConsultantRequestModal({ consultant, onClose }) {
                 rows={4}
               />
             </div>
+            <label className="flex items-start gap-3 border-l-4 border-[#ffdd00] bg-[#f3f2f1] p-3 text-sm">
+              <input type="checkbox" required checked={sharingAcknowledged} onChange={e => setSharingAcknowledged(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[#1d70b8]" />
+              <span>I understand that my contact details and message will be shared with the consultant I selected so they can respond to this request.</span>
+            </label>
             <div className="flex gap-3">
               <Button type="button" variant="outline" onClick={onClose} className="flex-1">Cancel</Button>
               <Button type="submit" disabled={loading} className="flex-1 bg-emerald-600 hover:bg-emerald-700">

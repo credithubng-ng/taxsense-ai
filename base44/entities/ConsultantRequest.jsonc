@@ -55,6 +55,13 @@
     "updated_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "privacy_notice_version": {
+      "type": "string"
+    },
+    "sharing_notice_acknowledged_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [
@@ -65,7 +72,9 @@
     "user_email",
     "message",
     "consultant_user_id",
-    "requester_user_id"
+    "requester_user_id",
+    "privacy_notice_version",
+    "sharing_notice_acknowledged_at"
   ],
   "rls": {
     "create": false,

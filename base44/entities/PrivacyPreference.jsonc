@@ -1,0 +1,25 @@
+{
+  "name": "PrivacyPreference",
+  "type": "object",
+  "properties": {
+    "user_id": { "type": "string" },
+    "account_email": { "type": "string" },
+    "notice_version": { "type": "string" },
+    "notice_acknowledged": { "type": "boolean", "default": false },
+    "product_updates": { "type": "boolean", "default": false },
+    "acknowledged_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["user_id", "account_email", "notice_version", "notice_acknowledged", "updated_at"],
+  "rls": {
+    "create": false,
+    "read": {
+      "$or": [
+        { "data.user_id": "{{user.id}}" },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": false,
+    "delete": false
+  }
+}

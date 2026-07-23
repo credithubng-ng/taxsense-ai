@@ -16,6 +16,10 @@ Deno.serve(async (req) => {
     if (!user) return Response.json({ error: 'Authentication required' }, { status: 401 });
 
     const input = await req.json();
+    if (!input.privacy_acknowledged) {
+      return Response.json({ error: 'Confirm that you have read the privacy notice.' }, { status: 400 });
+    }
+    const now = new Date().toISOString();
     const specializations = Array.isArray(input.specializations)
       ? input.specializations.filter((item: unknown) => typeof item === 'string' && SPECIALIZATIONS.has(item))
       : [];
@@ -34,7 +38,9 @@ Deno.serve(async (req) => {
       bio: text(input.bio, 3000),
       specializations,
       status: 'pending',
-      submitted_at: new Date().toISOString()
+      submitted_at: now,
+      privacy_notice_version: '2026-07-23',
+      privacy_notice_acknowledged_at: now
     };
 
     if (!application.full_name || !application.professional_email || !application.phone ||
@@ -54,7 +60,7 @@ Deno.serve(async (req) => {
       application_id: created.id,
       action: 'application_submitted',
       actor_email: user.email,
-      occurred_at: new Date().toISOString()
+      occurred_at: now
     });
 
     return Response.json({ id: created.id, status: created.status });

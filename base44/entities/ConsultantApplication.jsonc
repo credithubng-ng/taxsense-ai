@@ -20,6 +20,8 @@
       "default": "pending"
     },
     "submitted_at": { "type": "string", "format": "date-time" },
+    "privacy_notice_version": { "type": "string" },
+    "privacy_notice_acknowledged_at": { "type": "string", "format": "date-time" },
     "reviewed_at": { "type": "string", "format": "date-time" },
     "reviewed_by": { "type": "string" },
     "admin_notes": {
@@ -33,7 +35,8 @@
   },
   "required": [
     "applicant_user_id", "account_email", "full_name", "professional_email",
-    "phone", "location", "specializations", "bio", "status", "submitted_at"
+    "phone", "location", "specializations", "bio", "status", "submitted_at",
+    "privacy_notice_version", "privacy_notice_acknowledged_at"
   ],
   "rls": {
     "create": false,

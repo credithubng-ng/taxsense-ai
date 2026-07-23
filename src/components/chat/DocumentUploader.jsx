@@ -9,11 +9,17 @@ const MAX_MB = 10;
 
 export default function DocumentUploader({ onDocumentsReady, disabled }) {
   const [files, setFiles] = useState([]); // { file, status: 'uploading'|'done'|'error', url, name }
+  const [confirmed, setConfirmed] = useState(false);
+  const [validationError, setValidationError] = useState('');
   const inputRef = useRef(null);
 
   const handleFiles = async (selected) => {
     const newEntries = Array.from(selected).filter(f => ACCEPTED.includes(f.type) && f.size <= MAX_MB * 1024 * 1024);
-    if (!newEntries.length) return;
+    if (!newEntries.length) {
+      setValidationError(`Choose a PDF, CSV, PNG, JPEG or WebP file no larger than ${MAX_MB} MB.`);
+      return;
+    }
+    setValidationError('');
 
     const entries = newEntries.map(f => ({ name: f.name, type: f.type, status: 'uploading', url: null }));
     setFiles(prev => {
@@ -55,6 +61,11 @@ export default function DocumentUploader({ onDocumentsReady, disabled }) {
 
   return (
     <div className="space-y-2">
+      <label className="flex max-w-xl items-start gap-2 border-l-4 border-[#ffdd00] bg-[#f3f2f1] p-3 text-xs leading-5">
+        <input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[#1d70b8]" />
+        <span>I am authorised to share this document and have removed identifiers and information that TaxSense does not need.</span>
+      </label>
+      {validationError && <p className="text-sm font-bold text-[#d4351c]" role="alert">{validationError}</p>}
       {files.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {files.map((f, i) => (
@@ -96,7 +107,7 @@ export default function DocumentUploader({ onDocumentsReady, disabled }) {
           type="button"
           variant="ghost"
           size="sm"
-          disabled={disabled}
+          disabled={disabled || !confirmed}
           onClick={() => inputRef.current?.click()}
           className="text-slate-500 hover:text-emerald-600 h-8 px-2"
           title="Attach payslip, invoice, or financial document"

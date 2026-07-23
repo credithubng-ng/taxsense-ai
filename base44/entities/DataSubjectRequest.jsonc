@@ -1,0 +1,35 @@
+{
+  "name": "DataSubjectRequest",
+  "type": "object",
+  "properties": {
+    "requester_user_id": { "type": "string" },
+    "requester_email": { "type": "string" },
+    "request_type": {
+      "type": "string",
+      "enum": ["access", "rectification", "erasure", "restriction", "portability", "objection", "automated_decision_review"]
+    },
+    "details": { "type": "string", "maxLength": 5000 },
+    "status": {
+      "type": "string",
+      "enum": ["received", "identity_check", "in_progress", "completed", "refused"],
+      "default": "received"
+    },
+    "submitted_at": { "type": "string", "format": "date-time" },
+    "due_at": { "type": "string", "format": "date-time" },
+    "resolved_at": { "type": "string", "format": "date-time" },
+    "response_summary": { "type": "string", "maxLength": 5000 },
+    "handled_by": { "type": "string" }
+  },
+  "required": ["requester_user_id", "requester_email", "request_type", "details", "status", "submitted_at", "due_at"],
+  "rls": {
+    "create": false,
+    "read": {
+      "$or": [
+        { "data.requester_user_id": "{{user.id}}" },
+        { "user_condition": { "role": "admin" } }
+      ]
+    },
+    "update": false,
+    "delete": false
+  }
+}

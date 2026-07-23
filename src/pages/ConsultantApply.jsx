@@ -31,7 +31,8 @@ export default function ConsultantApply() {
     website: '',
     linkedin: '',
     bio: '',
-    specializations: []
+    specializations: [],
+    privacy_acknowledged: false
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -186,6 +187,11 @@ export default function ConsultantApply() {
                 rows={4}
               />
             </div>
+
+            <label className="flex items-start gap-3 border-l-4 border-[#ffdd00] bg-[#f3f2f1] p-4 text-sm">
+              <input type="checkbox" required checked={form.privacy_acknowledged} onChange={e => setForm(p => ({ ...p, privacy_acknowledged: e.target.checked }))} className="mt-0.5 h-5 w-5 accent-[#1d70b8]" />
+              <span>I have read the <Link to={createPageUrl('Privacy')} className="gov-link">privacy notice</Link> and understand that authorised administrators will review my contact details, credentials and professional history.</span>
+            </label>
 
             <Button type="submit" disabled={loading} className="w-full bg-emerald-600 hover:bg-emerald-700 h-11">
               {loading ? 'Submitting...' : 'Submit Application'}

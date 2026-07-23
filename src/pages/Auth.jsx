@@ -20,6 +20,8 @@ export default function Auth() {
   const [error, setError] = React.useState('');
   const [notice, setNotice] = React.useState('');
   const [busy, setBusy] = React.useState(false);
+  const [privacyAcknowledged, setPrivacyAcknowledged] = React.useState(false);
+  const [productUpdates, setProductUpdates] = React.useState(false);
 
   const resetMessages = () => {
     setError('');
@@ -50,6 +52,10 @@ export default function Auth() {
       setError('The passwords do not match.');
       return;
     }
+    if (mode === 'register' && !privacyAcknowledged) {
+      setError('Confirm that you have read the privacy notice before creating an account.');
+      return;
+    }
 
     setBusy(true);
     try {
@@ -78,6 +84,14 @@ export default function Auth() {
     try {
       await base44.auth.verifyOtp({ email: email.trim(), otpCode: otp.trim() });
       await base44.auth.loginViaEmailPassword(email.trim(), password);
+      try {
+        await base44.functions.invoke('savePrivacyPreferences', {
+          notice_acknowledged: true,
+          product_updates: productUpdates
+        });
+      } catch {
+        // Account access must not be blocked if preference recording is temporarily unavailable.
+      }
       finishLogin();
     } catch (authError) {
       setError(errorMessage(authError, 'The security code is incorrect or has expired.'));
@@ -172,6 +186,7 @@ export default function Auth() {
                     className="gov-link mt-5 inline-flex items-center gap-2 font-bold">
                     <Building2 className="h-5 w-5" /> Sign in with your organisation
                   </button>
+                  <p className="mt-5 max-w-xl text-sm leading-6 text-[#505a5f]">By continuing with a sign-in provider, you acknowledge the <Link to={createPageUrl('Privacy')} className="gov-link">TaxSense privacy notice</Link>.</p>
                   <div className="my-8 flex max-w-xl items-center gap-4" aria-hidden="true">
                     <span className="h-px flex-1 bg-[#b1b4b6]" />
                     <span className="font-bold text-[#505a5f]">or use email</span>
@@ -195,10 +210,20 @@ export default function Auth() {
                   </label>
 
                   {mode === 'register' && (
-                    <label className="block font-bold">
-                      Confirm password
-                      <input className={fieldClass} type="password" minLength={8} autoComplete="new-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required />
-                    </label>
+                    <>
+                      <label className="block font-bold">
+                        Confirm password
+                        <input className={fieldClass} type="password" minLength={8} autoComplete="new-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required />
+                      </label>
+                      <label className="flex max-w-xl items-start gap-3 font-normal">
+                        <input type="checkbox" checked={privacyAcknowledged} onChange={event => setPrivacyAcknowledged(event.target.checked)} className="mt-1 h-6 w-6 accent-[#1d70b8]" required />
+                        <span>I have read the <Link to={createPageUrl('Privacy')} className="gov-link">privacy notice</Link> and understand how my information is used to provide TaxSense.</span>
+                      </label>
+                      <label className="flex max-w-xl items-start gap-3 font-normal">
+                        <input type="checkbox" checked={productUpdates} onChange={event => setProductUpdates(event.target.checked)} className="mt-1 h-6 w-6 accent-[#1d70b8]" />
+                        <span><strong>Optional:</strong> send me TaxSense product updates. I can withdraw this choice at any time.</span>
+                      </label>
+                    </>
                   )}
 
                   <button className="premium-button text-lg" disabled={busy}>
@@ -263,7 +288,8 @@ export default function Auth() {
 
       <footer className="mt-12 border-t-[10px] border-[#1d70b8] bg-[#f3f2f1]">
         <div className="gov-width-container py-8 text-sm text-[#505a5f]">
-          Do not share your password or security code with anyone.
+          <p>Do not share your password or security code with anyone.</p>
+          <Link to={createPageUrl('Privacy')} className="gov-link mt-3 inline-block">Privacy notice</Link>
         </div>
       </footer>
     </div>

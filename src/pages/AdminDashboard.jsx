@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertCircle, MessageSquare, Calendar, User, Users, CheckCircle, XCircle, MapPin } from 'lucide-react';
+import { AlertCircle, MessageSquare, Calendar, User, Users, CheckCircle, XCircle, MapPin, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function AdminDashboard() {
@@ -15,6 +15,7 @@ export default function AdminDashboard() {
   const [adminNotes, setAdminNotes] = useState('');
   const [consultantNotes, setConsultantNotes] = useState({});
   const [profileNotes, setProfileNotes] = useState({});
+  const [rightsResponses, setRightsResponses] = useState({});
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -84,6 +85,12 @@ export default function AdminDashboard() {
     enabled: !!user,
   });
 
+  const { data: dataSubjectRequests = [] } = useQuery({
+    queryKey: ['dataSubjectRequests'],
+    queryFn: () => base44.entities.DataSubjectRequest.list('-submitted_at'),
+    enabled: !!user,
+  });
+
   const handleConsultantAction = async (consultant, status) => {
     try {
       await base44.functions.invoke('reviewConsultantApplication', {
@@ -115,6 +122,30 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleDataRequest = async (request, status) => {
+    try {
+      await base44.functions.invoke('reviewDataSubjectRequest', {
+        request_id: request.id,
+        status,
+        response_summary: rightsResponses[request.id] || ''
+      });
+      queryClient.invalidateQueries({ queryKey: ['dataSubjectRequests'] });
+      toast.success('Data-protection request updated');
+    } catch (error) {
+      toast.error(error?.response?.data?.error || error?.message || 'Unable to update request');
+    }
+  };
+
+  const runRetentionReview = async () => {
+    try {
+      const report = await base44.functions.invoke('runRetentionReview');
+      const total = Object.values(report.candidates || {}).reduce((sum, ids) => sum + ids.length, 0);
+      toast.success(`Retention review completed: ${total} record${total === 1 ? '' : 's'} require review`);
+    } catch (error) {
+      toast.error(error?.response?.data?.error || 'Unable to run retention review');
+    }
+  };
+
   const riskColors = {
     side_income: 'bg-yellow-100 text-yellow-800',
     freelancing: 'bg-blue-100 text-blue-800',
@@ -136,7 +167,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-slate-200">
+      <div className="flex flex-wrap gap-2 border-b border-slate-200">
         <button
           onClick={() => setActiveTab('conversations')}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
@@ -171,6 +202,18 @@ export default function AdminDashboard() {
           Approved Consultants
           {consultantProfiles.length > 0 && (
             <span className="bg-slate-100 text-slate-700 text-xs px-1.5 py-0.5 rounded-full">{consultantProfiles.length}</span>
+          )}
+        </button>
+        <button
+          onClick={() => setActiveTab('privacy')}
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === 'privacy' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <ShieldCheck className="w-4 h-4" />
+          Data Rights
+          {dataSubjectRequests.filter(request => !['completed', 'refused'].includes(request.status)).length > 0 && (
+            <span className="bg-red-100 text-red-700 text-xs px-1.5 py-0.5 rounded-full">{dataSubjectRequests.filter(request => !['completed', 'refused'].includes(request.status)).length}</span>
           )}
         </button>
       </div>
@@ -274,6 +317,49 @@ export default function AdminDashboard() {
                   >
                     {profile.status === 'active' ? 'Suspend consultant access' : 'Restore consultant access'}
                   </Button>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'privacy' && (
+        <div className="space-y-5">
+          <div className="flex flex-col justify-between gap-4 border-l-[5px] border-[#1d70b8] bg-white p-5 sm:flex-row sm:items-center">
+            <div><h2 className="text-xl font-bold">Data-governance operations</h2><p className="mt-1 text-sm text-slate-600">Review individual-rights deadlines and identify records that have reached their proposed retention period.</p></div>
+            <Button onClick={runRetentionReview} variant="outline" className="rounded-none border-2 border-slate-700">Run retention review</Button>
+          </div>
+          {dataSubjectRequests.length === 0 ? (
+            <Card><CardContent className="py-12 text-center"><p className="text-slate-600">There are no data-protection requests.</p></CardContent></Card>
+          ) : dataSubjectRequests.map(request => (
+            <Card key={request.id} className="rounded-none p-5">
+              <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
+                <div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h3 className="text-lg font-semibold">{request.request_type.replace(/_/g, ' ')}</h3>
+                    <Badge variant="outline">{request.status.replace(/_/g, ' ')}</Badge>
+                  </div>
+                  <p className="mt-2 text-sm text-slate-600">{request.requester_email}</p>
+                  <p className="mt-1 text-sm text-slate-600">Due {new Date(request.due_at).toLocaleDateString()}</p>
+                  <p className="gov-inset mt-4">{request.details}</p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-slate-700">
+                    Outcome or handling note
+                    <Textarea
+                      value={rightsResponses[request.id] ?? request.response_summary ?? ''}
+                      onChange={event => setRightsResponses(current => ({ ...current, [request.id]: event.target.value }))}
+                      className="mt-2 rounded-none border-2 border-slate-600"
+                    />
+                  </label>
+                  {!['completed', 'refused'].includes(request.status) && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button onClick={() => handleDataRequest(request, 'in_progress')} variant="outline" className="rounded-none">Begin review</Button>
+                      <Button onClick={() => handleDataRequest(request, 'completed')} className="rounded-none bg-emerald-700">Complete</Button>
+                      <Button onClick={() => handleDataRequest(request, 'refused')} variant="outline" className="rounded-none border-red-600 text-red-700">Refuse</Button>
+                    </div>
+                  )}
                 </div>
               </div>
             </Card>

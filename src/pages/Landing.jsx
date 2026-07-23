@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { ArrowRight, Bot, Calculator, Menu, MessageSquare, Users, X } from 'lucide-react';
 
@@ -108,7 +109,7 @@ export default function Landing() {
 
         <section id="help" className="border-t border-[#b1b4b6] bg-[#f3f2f1]">
           <div className="gov-width-container grid gap-8 py-12 md:grid-cols-2">
-            <div><h2 className="text-3xl font-bold">Help and privacy</h2><p className="mt-4 leading-7">Do not upload documents containing information that is not needed for your question. Review files and remove unnecessary identifiers first.</p></div>
+            <div><h2 className="text-3xl font-bold">Help and privacy</h2><p className="mt-4 leading-7">Do not upload documents containing information that is not needed for your question. Review files and remove unnecessary identifiers first.</p><Link to={createPageUrl('Privacy')} className="gov-link mt-4 inline-block">Read the privacy notice</Link></div>
             <div className="border-l-[5px] border-[#1d70b8] pl-5">
               <h3 className="text-xl font-bold">This is not a government service</h3>
               <p className="mt-3 leading-7">TaxSense is independent and is not affiliated with or endorsed by HMRC, the Nigeria Revenue Service or any other government body.</p>
@@ -120,7 +121,7 @@ export default function Landing() {
       <footer className="border-t-[10px] border-[#1d70b8] bg-[#f3f2f1]">
         <div className="gov-width-container py-10">
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
-            <a href="#help" className="gov-link">Privacy</a>
+            <Link to={createPageUrl('Privacy')} className="gov-link">Privacy</Link>
             <a href="#help" className="gov-link">Accessibility</a>
             <a href="#help" className="gov-link">Terms and conditions</a>
             <a href="#help" className="gov-link">Contact</a>

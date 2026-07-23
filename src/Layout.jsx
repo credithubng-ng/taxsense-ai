@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { page: 'Home', label: 'AI tax adviser', icon: MessageSquare },
   { page: 'TaxCalculators', label: 'Tax calculators', icon: Calculator },
   { page: 'ConsultantDirectory', label: 'Find an expert', icon: Users },
+  { page: 'PrivacyCentre', label: 'Privacy Centre', icon: ShieldCheck },
 ];
 
 function TaxSenseWordmark({ inverse = false }) {
@@ -75,7 +76,7 @@ export default function Layout({ children, currentPageName }) {
   }, []);
 
   const isAdmin = user?.role === 'admin';
-  const isPublicPage = currentPageName === 'Landing' || currentPageName === 'Onboarding' || currentPageName === 'Auth';
+  const isPublicPage = currentPageName === 'Landing' || currentPageName === 'Onboarding' || currentPageName === 'Auth' || currentPageName === 'Privacy';
 
   React.useEffect(() => {
     if (!authChecked || isPublicPage) return;

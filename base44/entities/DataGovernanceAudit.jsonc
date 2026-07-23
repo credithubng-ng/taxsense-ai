@@ -1,0 +1,19 @@
+{
+  "name": "DataGovernanceAudit",
+  "type": "object",
+  "properties": {
+    "event_type": { "type": "string" },
+    "subject_user_id": { "type": "string" },
+    "actor_email": { "type": "string" },
+    "record_id": { "type": "string" },
+    "details": { "type": "string", "maxLength": 3000 },
+    "occurred_at": { "type": "string", "format": "date-time" }
+  },
+  "required": ["event_type", "actor_email", "occurred_at"],
+  "rls": {
+    "create": false,
+    "read": { "user_condition": { "role": "admin" } },
+    "update": false,
+    "delete": false
+  }
+}

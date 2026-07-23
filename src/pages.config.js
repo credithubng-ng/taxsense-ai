@@ -54,6 +54,8 @@ import ConsultantDirectory from './pages/ConsultantDirectory';
 import ConsultantWorkspace from './pages/ConsultantWorkspace';
 import Landing from './pages/Landing';
 import Onboarding from './pages/Onboarding';
+import Privacy from './pages/Privacy';
+import PrivacyCentre from './pages/PrivacyCentre';
 import TaxCalculators from './pages/TaxCalculators';
 import Home from './pages/Home';
 import __Layout from './Layout.jsx';
@@ -67,6 +69,8 @@ export const PAGES = {
     "ConsultantWorkspace": ConsultantWorkspace,
     "Landing": Landing,
     "Onboarding": Onboarding,
+    "Privacy": Privacy,
+    "PrivacyCentre": PrivacyCentre,
     "TaxCalculators": TaxCalculators,
     "Home": Home,
 }

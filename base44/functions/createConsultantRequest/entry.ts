@@ -33,7 +33,9 @@ Deno.serve(async (req) => {
       message,
       status: 'new',
       created_at: now,
-      updated_at: now
+      updated_at: now,
+      privacy_notice_version: '2026-07-23',
+      sharing_notice_acknowledged_at: now
     });
 
     await base44.asServiceRole.integrations.Core.SendEmail({
