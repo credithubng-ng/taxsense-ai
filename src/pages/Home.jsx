@@ -101,7 +101,7 @@ export default function Home() {
   };
 
   return (
-    <div className="grid h-[calc(100vh-164px)] min-h-[640px] bg-[#fbfaf7] md:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="grid h-[calc(100dvh_-_145px_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] min-h-[360px] overflow-hidden bg-background md:h-[calc(100vh_-_164px)] md:min-h-[640px] md:grid-cols-[280px_minmax(0,1fr)]">
       <aside className="hidden min-h-0 flex-col border-r border-[#352c40] bg-[#241d2d] text-[#f8f3ec] md:flex">
         <div className="p-4">
           <button onClick={newConversation} className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#554760] bg-[#342a40] px-4 py-3 text-sm font-semibold transition-colors hover:bg-[#40334e]">
@@ -133,21 +133,21 @@ export default function Home() {
       </aside>
 
       <section className="flex min-h-0 min-w-0 flex-col">
-        <header className="border-b border-[#e5ded6] bg-white/90 px-4 py-3 backdrop-blur sm:px-7">
+        <header className="border-b border-border bg-card/95 px-4 py-3 text-card-foreground backdrop-blur sm:px-7">
           <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#ede9ff] text-[#6c4ee3]"><Bot className="h-5 w-5" /></span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{activeConversation?.metadata?.name || 'TaxSense Assistant'}</p>
-                <p className="mt-0.5 text-xs text-[#756d65]">{COUNTRIES[country].name} · AI-generated guidance</p>
+                <p className="mt-0.5 text-xs font-medium text-muted-foreground">{COUNTRIES[country].name} · AI-generated guidance</p>
               </div>
             </div>
             <span className="hidden rounded-full bg-[#f1eee9] px-3 py-1.5 text-xs font-medium text-[#675f58] sm:inline">Information only</span>
           </div>
         </header>
 
-        <div className="border-b border-[#f0d3c5] bg-[#fff5ef] px-4 py-2.5">
-          <p className="mx-auto max-w-3xl text-xs leading-5 text-[#79452f]">
+        <div className="service-notice border-b px-4 py-2.5">
+          <p className="mx-auto max-w-3xl text-xs font-medium leading-5">
             <strong>Important:</strong> TaxSense is an information guide, not a qualified tax adviser. Obtain professional advice before acting. You may choose any qualified adviser—you are not limited to professionals listed on TaxSense.
           </p>
         </div>
@@ -158,13 +158,13 @@ export default function Home() {
               <div className="my-auto py-8">
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#6c4ee3] text-white shadow-sm"><Sparkles className="h-5 w-5" /></span>
                 <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">How can I help with your tax question?</h1>
-                <p className="mt-4 max-w-2xl text-base leading-7 text-[#675f58]">Describe your situation in plain language. I can explain concepts, identify missing information and help you prepare questions for a qualified professional.</p>
+                <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">Describe your situation in plain language. I can explain concepts, identify missing information and help you prepare questions for a qualified professional.</p>
                 <div className="mt-8 grid gap-3 sm:grid-cols-3">
                   {SUGGESTIONS[country].map(([label, prompt]) => (
                     <button key={prompt} onClick={() => sendMessage(prompt)}
-                      className="rounded-2xl border border-[#ded7cf] bg-white p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#a999e8] hover:shadow-md">
-                      <span className="text-xs font-semibold text-[#6c4ee3]">{label}</span>
-                      <span className="mt-2 block text-sm leading-5 text-[#4d4640]">{prompt}</span>
+                      className="rounded-2xl border border-border bg-card p-4 text-left text-card-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md">
+                      <span className="text-xs font-bold text-primary">{label}</span>
+                      <span className="mt-2 block text-sm font-medium leading-5">{prompt}</span>
                     </button>
                   ))}
                 </div>
@@ -173,7 +173,7 @@ export default function Home() {
               <div className="space-y-7 pb-5">
                 {messages.map((message, index) => <MessageBubble key={index} message={message} />)}
                 {sending && (
-                  <div className="flex items-center gap-3 text-sm text-[#756d65]">
+                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
                     <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#ede9ff] text-[#6c4ee3]"><Bot className="h-4 w-4" /></span>
                     <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" />TaxSense is reviewing your question…</span>
                   </div>
@@ -184,15 +184,15 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-t from-[#fbfaf7] via-[#fbfaf7] to-transparent px-4 pb-4 pt-3 sm:px-7">
+        <div className="bg-gradient-to-t from-background via-background to-transparent px-3 pb-3 pt-2 sm:px-7 sm:pb-4 sm:pt-3">
           <div className="mx-auto max-w-3xl">
             {showUploader && (
-              <div className="mb-3 rounded-2xl border border-[#ded7cf] bg-white p-4 shadow-sm">
+              <div className="mb-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm">
                 <div className="mb-3 flex items-center gap-2 text-xs font-semibold"><FileText className="h-4 w-4 text-[#6c4ee3]" />Attach a document</div>
                 <DocumentUploader onDocumentsReady={setFileUrls} disabled={sending} />
               </div>
             )}
-            <div className="rounded-3xl border border-[#cfc7be] bg-white p-2 shadow-[0_10px_35px_rgba(51,35,65,0.10)] focus-within:border-[#8e79df] focus-within:ring-4 focus-within:ring-[#8e79df]/10">
+            <div className="rounded-3xl border border-border bg-card p-2 text-card-foreground shadow-[0_10px_35px_rgba(51,35,65,0.14)] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
               <textarea
                 ref={textareaRef}
                 value={input}
@@ -201,11 +201,11 @@ export default function Home() {
                 placeholder={`Message TaxSense about ${COUNTRIES[country].name} tax`}
                 disabled={sending}
                 rows={2}
-                className="w-full resize-none border-0 bg-transparent px-3 py-2 text-[15px] leading-6 placeholder:text-[#948b83] focus:outline-none focus:ring-0"
+                className="w-full resize-none border-0 bg-transparent px-3 py-2 text-base leading-6 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0"
               />
               <div className="flex items-center justify-between px-1 pb-1">
                 <button onClick={() => setShowUploader(value => !value)}
-                  className={`rounded-xl p-2.5 transition-colors ${showUploader ? 'bg-[#ede9ff] text-[#6c4ee3]' : 'text-[#756d65] hover:bg-[#f4f0eb]'}`}
+                  className={`rounded-xl p-2.5 transition-colors ${showUploader ? 'bg-accent text-primary' : 'text-muted-foreground hover:bg-muted'}`}
                   title="Attach a document">
                   <Paperclip className="h-4 w-4" />
                 </button>
@@ -215,7 +215,7 @@ export default function Home() {
                 </Button>
               </div>
             </div>
-            <div className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] leading-4 text-[#81786f]">
+            <div className="mt-2 flex items-center justify-center gap-1.5 text-center text-xs font-medium leading-4 text-muted-foreground">
               <Scale className="h-3 w-3 shrink-0" />AI can make mistakes. Verify important information with official sources and an independent qualified adviser.
             </div>
           </div>

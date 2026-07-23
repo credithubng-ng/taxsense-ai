@@ -111,10 +111,29 @@
   }
 
   @media (max-width: 767px) {
+    body {
+      overflow-x: hidden;
+    }
+
+    button, [role="button"], [role="tab"], nav a {
+      min-height: 44px;
+    }
+
     select {
       width: 100%;
       min-height: 3rem;
       cursor: pointer;
+    }
+
+    .text-muted-foreground {
+      color: hsl(var(--foreground) / 0.78) !important;
+    }
+
+    [data-sonner-toaster] {
+      left: 1rem !important;
+      right: 1rem !important;
+      width: auto !important;
+      max-width: calc(100vw - 2rem) !important;
     }
   }
 }
@@ -152,5 +171,43 @@
 
   .gov-warning {
     @apply rounded-r-xl border-l-4 border-[#ef8354] bg-[#fff1ea] px-4 py-3;
+  }
+
+  .service-notice {
+    @apply border-[#f0d3c5] bg-[#fff5ef] text-[#6b3825];
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .premium-card,
+  .premium-button-secondary,
+  input,
+  textarea,
+  select {
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--card-foreground)) !important;
+    border-color: hsl(var(--border)) !important;
+  }
+
+  .service-notice {
+    background-color: hsl(22 35% 16%) !important;
+    border-color: hsl(22 45% 30%) !important;
+    color: hsl(24 70% 88%) !important;
+  }
+
+  .bg-slate-50,
+  .bg-slate-100,
+  .bg-emerald-50,
+  .bg-red-50,
+  .bg-orange-50,
+  .bg-rose-50,
+  .bg-blue-50 {
+    background-color: hsl(var(--muted)) !important;
+  }
+
+  .text-slate-500,
+  .text-slate-600,
+  .text-slate-700 {
+    color: hsl(var(--muted-foreground)) !important;
   }
 }

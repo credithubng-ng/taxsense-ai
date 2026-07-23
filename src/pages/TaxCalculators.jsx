@@ -94,9 +94,9 @@ export default function TaxCalculators() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">{calc.label}</span>
-                    <span className={`mt-0.5 block truncate text-xs ${selected ? 'text-primary-foreground/60' : 'text-muted-foreground'}`}>{calc.description}</span>
+                    <span className={`mt-0.5 block truncate text-xs font-medium ${selected ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>{calc.description}</span>
                   </span>
-                  <ChevronRight className="h-4 w-4 opacity-55" />
+                  <ChevronRight className="h-4 w-4 opacity-80" />
                 </button>
               );
             })}

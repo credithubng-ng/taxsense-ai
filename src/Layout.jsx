@@ -80,7 +80,7 @@ function MobileSelectOverlay() {
           <h2 className="text-lg font-bold">{selectNode.labels?.[0]?.innerText?.split('\n')[0] || 'Choose an option'}</h2>
           <button type="button" onClick={() => setSelectNode(null)} className="rounded-xl p-2" aria-label="Close options"><X className="h-5 w-5" /></button>
         </div>
-        <div className="max-h-[calc(82dvh-4rem-env(safe-area-inset-bottom))] overflow-y-auto p-3">
+        <div className="max-h-[calc(82dvh_-_4rem_-_env(safe-area-inset-bottom))] overflow-y-auto p-3">
           {options.map(option => (
             <button
               type="button"
@@ -208,7 +208,7 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fbfaf7] pt-[env(safe-area-inset-top)] pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="min-h-screen bg-background text-foreground pt-[env(safe-area-inset-top)] pb-[calc(4rem_+_env(safe-area-inset-bottom))] md:pb-0">
       <header className="bg-[#241d2d] text-white">
         <div className="gov-width-container flex h-20 items-center justify-between gap-4">
           <TaxSenseWordmark inverse />
@@ -220,8 +220,8 @@ export default function Layout({ children, currentPageName }) {
         </div>
       </header>
 
-      <div className="border-b border-[#ded7cf] bg-white">
-        <div className="gov-width-container flex min-h-16 flex-col justify-between gap-3 py-3 md:flex-row md:items-center">
+      <div className={`${menuOpen ? 'block' : 'hidden'} border-b border-border bg-card text-card-foreground md:block`}>
+        <div className="gov-width-container flex flex-col justify-between gap-3 py-3 md:min-h-16 md:flex-row md:items-center">
           <nav className={`${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 md:flex md:flex-row md:items-center md:gap-6`} aria-label="Service navigation">
             {navItems.map(({ page, label }) => (
               <Link key={page} to={createPageUrl(page)}
@@ -240,8 +240,8 @@ export default function Layout({ children, currentPageName }) {
         </div>
       </div>
 
-      <div className="border-b border-[#f0d3c5] bg-[#fff5ef]">
-        <div className="gov-width-container py-3 text-xs leading-5 text-[#79452f]">
+      <div className="service-notice border-b">
+        <div className="gov-width-container py-3 text-xs font-medium leading-5">
           TaxSense is independent, is not a government service and does not provide professional tax advice. Seek advice from any suitably qualified professional before acting.
         </div>
       </div>
@@ -249,7 +249,7 @@ export default function Layout({ children, currentPageName }) {
       <main className={currentPageName === 'Home' ? '' : 'gov-width-container py-8 sm:py-10'}>{children}</main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[#ded7cf] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(36,29,45,0.12)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] text-card-foreground shadow-[0_-8px_30px_rgba(36,29,45,0.16)] backdrop-blur md:hidden"
         aria-label="Mobile navigation"
       >
         {NAV_ITEMS.map(({ page, icon: Icon }) => (
@@ -257,8 +257,8 @@ export default function Layout({ children, currentPageName }) {
             key={page}
             to={createPageUrl(page)}
             aria-current={currentPageName === page ? 'page' : undefined}
-            className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold no-underline ${
-              currentPageName === page ? 'text-[#6c4ee3]' : 'text-[#675f58]'
+            className={`flex min-h-16 flex-col items-center justify-center gap-1 border-t-2 px-1 py-2 text-[11px] font-bold no-underline ${
+              currentPageName === page ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'
             }`}
           >
             <Icon className="h-5 w-5" aria-hidden="true" />
