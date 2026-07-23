@@ -8,7 +8,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Administrator access required' }, { status: 403 });
     }
 
-    const { applicationId, decision, notes = '', source = 'application' } = await req.json();
+    const { applicationId, decision, notes = '', source = 'application', countryCode } = await req.json();
     if (!applicationId || !['approved', 'rejected'].includes(decision)) {
       return Response.json({ error: 'A valid application and decision are required.' }, { status: 400 });
     }
@@ -22,6 +22,10 @@ Deno.serve(async (req) => {
 
     let profile = null;
     if (decision === 'approved') {
+      const approvedCountry = application.country_code || countryCode;
+      if (!['NG', 'UK'].includes(approvedCountry)) {
+        return Response.json({ error: 'Assign Nigeria or United Kingdom before approving this consultant.' }, { status: 400 });
+      }
       const consultantUserId = application.applicant_user_id || application.created_by_id;
       if (!consultantUserId) {
         return Response.json({ error: 'The applicant must have a linked TaxSense user account before approval.' }, { status: 409 });
@@ -36,6 +40,7 @@ Deno.serve(async (req) => {
         contact_email: application.professional_email || application.email,
         full_name: application.full_name,
         location: application.location,
+        country_code: approvedCountry,
         years_experience: application.years_experience || 0,
         certifications: application.certifications || '',
         website: application.website || '',

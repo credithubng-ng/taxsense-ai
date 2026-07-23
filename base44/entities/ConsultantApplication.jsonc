@@ -8,6 +8,7 @@
     "professional_email": { "type": "string", "maxLength": 254 },
     "phone": { "type": "string", "maxLength": 40 },
     "location": { "type": "string", "maxLength": 160 },
+    "country_code": { "type": "string", "enum": ["NG", "UK"] },
     "years_experience": { "type": "number", "minimum": 0, "maximum": 80 },
     "certifications": { "type": "string", "maxLength": 500 },
     "website": { "type": "string", "maxLength": 500 },
@@ -35,7 +36,7 @@
   },
   "required": [
     "applicant_user_id", "account_email", "full_name", "professional_email",
-    "phone", "location", "specializations", "bio", "status", "submitted_at",
+    "phone", "location", "country_code", "specializations", "bio", "status", "submitted_at",
     "privacy_notice_version", "privacy_notice_acknowledged_at"
   ],
   "rls": {

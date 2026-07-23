@@ -76,7 +76,7 @@ export default function Landing() {
               {[
                 [MessageSquare, 'Ask a tax question', 'Explain your situation in plain English and see the facts and assumptions used in the response.', 'Use the AI tax adviser'],
                 [Calculator, 'Estimate tax', 'Use guided calculators and review a clear breakdown of the figures used.', 'View tax calculators'],
-                [Users, 'Find professional help', 'Search approved consultant profiles by location and area of expertise.', 'Find a tax expert'],
+                [Users, 'Find a consultant', 'Browse approved consultant profiles for your selected country by field and location.', 'View approved consultants'],
               ].map(([Icon, title, copy, link]) => (
                 <article key={title}>
                   <Icon className="h-8 w-8 text-[#1d70b8]" />
@@ -122,6 +122,7 @@ export default function Landing() {
         <div className="gov-width-container py-10">
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
             <Link to={createPageUrl('Privacy')} className="text-[#d8cff8] underline">Privacy</Link>
+            <Link to={createPageUrl('Auth')} className="text-[#d8cff8] underline">Consultants: sign in to apply</Link>
             <a href="#help" className="text-[#d8cff8] underline">Accessibility</a>
             <a href="#help" className="text-[#d8cff8] underline">Terms and conditions</a>
             <a href="#help" className="text-[#d8cff8] underline">Contact</a>

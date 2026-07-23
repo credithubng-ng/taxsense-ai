@@ -8,19 +8,11 @@ import { Card } from '@/components/ui/card';
 import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-
-const SPECIALIZATIONS = [
-  "Personal Income Tax",
-  "Corporate Tax",
-  "VAT & Indirect Taxes",
-  "Transfer Pricing",
-  "Tax Audit & Investigation",
-  "Estate Planning",
-  "Payroll & PAYE",
-  "Customs & Excise"
-];
+import { CONSULTANT_FIELDS } from '@/lib/consultantFields';
+import { useCountry, COUNTRIES } from '@/hooks/useCountry';
 
 export default function ConsultantApply() {
+  const [selectedCountry] = useCountry();
   const [form, setForm] = useState({
     full_name: '',
     email: '',
@@ -31,6 +23,7 @@ export default function ConsultantApply() {
     website: '',
     linkedin: '',
     bio: '',
+    country_code: selectedCountry,
     specializations: [],
     privacy_acknowledged: false
   });
@@ -110,8 +103,9 @@ export default function ConsultantApply() {
         </div>
 
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">Join as a Tax Consultant</h1>
-          <p className="text-slate-600">Apply to be listed in our verified consultant directory and get matched with clients.</p>
+          <p className="premium-label mb-2">Professionals only</p>
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">Consultant directory application</h1>
+          <p className="text-slate-600">This application is only for practising tax, accounting and audit consultants. Apply once as a consultant and select the fields you provide. Every country and field requires administrator review before publication.</p>
         </div>
 
         <Card className="p-6">
@@ -122,6 +116,15 @@ export default function ConsultantApply() {
                 <p className="mt-1">{error}</p>
               </div>
             )}
+            <label className="block text-sm font-medium text-slate-700">
+              Country where you provide consultancy services *
+              <select required value={form.country_code} onChange={e => setForm(p => ({ ...p, country_code: e.target.value }))}
+                className="mt-2 block w-full border-2 border-slate-400 bg-white p-3">
+                {Object.values(COUNTRIES).map(country => (
+                  <option key={country.code} value={country.code}>{country.flag} {country.name}</option>
+                ))}
+              </select>
+            </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
@@ -158,9 +161,9 @@ export default function ConsultantApply() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Specializations * <span className="text-slate-400 font-normal">(select all that apply)</span></label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">Consultancy fields * <span className="text-slate-500 font-normal">(select all that apply)</span></label>
               <div className="flex flex-wrap gap-2">
-                {SPECIALIZATIONS.map(spec => (
+                {CONSULTANT_FIELDS.map(spec => (
                   <button
                     key={spec}
                     type="button"
@@ -194,7 +197,7 @@ export default function ConsultantApply() {
             </label>
 
             <Button type="submit" disabled={loading} className="w-full bg-emerald-600 hover:bg-emerald-700 h-11">
-              {loading ? 'Submitting...' : 'Submit Application'}
+              {loading ? 'Submitting...' : 'Submit consultant application for review'}
             </Button>
           </form>
         </Card>

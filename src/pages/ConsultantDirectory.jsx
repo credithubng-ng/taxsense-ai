@@ -5,22 +5,27 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { MapPin, Search, ExternalLink, Linkedin, ShieldCheck, SlidersHorizontal, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
+import { MapPin, Search, ExternalLink, Linkedin, ShieldCheck, BriefcaseBusiness } from 'lucide-react';
 import ConsultantRequestModal from '../components/consultants/ConsultantRequestModal';
+import { useCountry, COUNTRIES } from '@/hooks/useCountry';
+import { CONSULTANT_FIELDS } from '@/lib/consultantFields';
 
 export default function ConsultantDirectory() {
   const [search, setSearch] = useState('');
   const [selectedSpec, setSelectedSpec] = useState('All');
   const [requestingConsultant, setRequestingConsultant] = useState(null);
+  const [country, setCountry] = useCountry();
+  const countryInfo = COUNTRIES[country];
 
   const { data: consultants = [] } = useQuery({
-    queryKey: ['consultants'],
-    queryFn: () => base44.entities.ConsultantProfile.filter({ status: 'active' }, '-approved_at'),
+    queryKey: ['consultants', country],
+    queryFn: () => base44.entities.ConsultantProfile.filter({
+      status: 'active',
+      country_code: country
+    }, '-approved_at'),
   });
 
-  const allSpecs = ['All', ...Array.from(new Set(consultants.flatMap(c => c.specializations || [])))];
+  React.useEffect(() => setSelectedSpec('All'), [country]);
 
   const filtered = consultants.filter(c => {
     const matchSearch = !search || 
@@ -34,48 +39,68 @@ export default function ConsultantDirectory() {
   return (
     <div className="space-y-8 pb-20 md:pb-0">
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-        <div>
-          <p className="premium-label">Professional support</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Find the right tax expert.</h1>
-          <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">Browse approved professionals by expertise and location, then send a structured consultation request.</p>
+        <div className="max-w-2xl">
+          <p className="premium-label">Consultant directory</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Find an approved consultant.</h1>
+          <p className="mt-3 leading-7 text-muted-foreground">Browse approved consultants by country, field and location, then send a consultation request.</p>
         </div>
-        <Link to={createPageUrl('ConsultantApply')}>
-          <Button variant="outline" className="h-11 rounded-xl border-border bg-card px-5 font-semibold hover:bg-accent">
-            Apply to join <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </Link>
+        <div className="inline-flex rounded-xl border border-border bg-card p-1.5 shadow-sm" aria-label="Consultant country">
+          {Object.values(COUNTRIES).map(option => (
+            <button key={option.code} onClick={() => setCountry(option.code)}
+              className={`rounded-lg px-4 py-2 text-sm font-bold ${country === option.code ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
+              {option.flag} {option.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex items-start gap-3 rounded-2xl border border-primary/15 bg-accent/55 p-4">
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-        <div><p className="text-sm font-semibold">A directory, not a recommendation</p><p className="mt-1 text-xs leading-5 text-muted-foreground">TaxSense reviews submitted information before publication but does not guarantee or professionally endorse a consultant. Perform your own checks and choose any suitably qualified adviser—you are not limited to those listed here.</p></div>
+        <div><p className="text-sm font-semibold">Approved for listing, not endorsed</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Every displayed profile has passed the TaxSense application review for {countryInfo.name}. Approval permits directory access; it is not a professional recommendation or guarantee. Perform your own checks and choose any suitably qualified adviser, including consultants not listed here.</p></div>
       </div>
 
-      <div className="premium-card flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+      <section className="premium-card space-y-4 p-4">
+        <div>
+          <p className="text-sm font-bold">Choose a field</p>
+          <p className="mt-1 text-xs text-muted-foreground">Choose a tax, accounting or audit field to see approved consultants who provide that service.</p>
+        </div>
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Consultant fields">
+          {['All fields', ...CONSULTANT_FIELDS].map(field => {
+            const value = field === 'All fields' ? 'All' : field;
+            const selected = selectedSpec === value;
+            const count = value === 'All'
+              ? consultants.length
+              : consultants.filter(consultant => (consultant.specializations || []).includes(value)).length;
+            return (
+              <button key={field} role="tab" aria-selected={selected} onClick={() => setSelectedSpec(value)}
+                className={`rounded-full border px-3.5 py-2 text-sm font-semibold ${
+                  selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:border-primary/50'
+                }`}>
+                {field} <span className={selected ? 'text-primary-foreground/85' : 'text-muted-foreground'}>({count})</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="premium-card p-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search by name, location or expertise"
+            placeholder={`Search approved consultants in ${countryInfo.name}`}
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="h-11 rounded-xl border-0 bg-muted/70 pl-10 shadow-none"
           />
         </div>
-        {allSpecs.length > 1 && (
-          <label className="relative">
-            <span className="sr-only">Filter by specialization</span>
-            <SlidersHorizontal className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
-            <select value={selectedSpec} onChange={e => setSelectedSpec(e.target.value)}
-              className="h-11 min-w-[210px] appearance-none rounded-xl border-0 bg-muted/70 pl-10 pr-8 text-sm font-medium">
-              {allSpecs.map(spec => <option key={spec}>{spec}</option>)}
-            </select>
-          </label>
-        )}
       </div>
 
       {filtered.length === 0 ? (
         <Card className="premium-card border-dashed p-12 text-center shadow-none">
-          <p className="text-muted-foreground">No experts match those filters. Try a broader search.</p>
+          <BriefcaseBusiness className="mx-auto h-8 w-8 text-primary" />
+          <h2 className="mt-4 text-lg font-bold">No approved consultants found</h2>
+          <p className="mt-2 text-muted-foreground">There are currently no approved {selectedSpec === 'All' ? '' : `${selectedSpec} `}consultants matching your search in {countryInfo.name}.</p>
+          <button onClick={() => { setSelectedSpec('All'); setSearch(''); }} className="gov-link mt-4 font-semibold">Clear filters</button>
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -86,10 +111,11 @@ export default function ConsultantDirectory() {
                   {consultant.full_name.split(' ').slice(0, 2).map(name => name[0]).join('').toUpperCase()}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2"><h3 className="truncate text-lg font-semibold">{consultant.full_name}</h3><ShieldCheck className="h-4 w-4 shrink-0 text-primary" /></div>
+                  <div className="flex items-center gap-2"><h3 className="truncate text-lg font-semibold">{consultant.full_name}</h3><ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-label="Approved consultant" /></div>
                   <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                     <MapPin className="h-3.5 w-3.5" />{consultant.location}
                   </div>
+                  <p className="mt-1 text-xs font-semibold text-primary">Approved for {countryInfo.name}</p>
                 </div>
                 {consultant.years_experience > 0 && (
                   <div className="rounded-lg bg-accent px-2.5 py-2 text-center">

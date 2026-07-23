@@ -5,7 +5,7 @@ import DocumentUploader from '../components/chat/DocumentUploader';
 import { Button } from '@/components/ui/button';
 import {
   ArrowUp, Bot, FileText, Loader2, MessageSquare, MoreHorizontal,
-  Paperclip, Plus, Scale, Search, ShieldCheck, Sparkles
+  Paperclip, Plus, Scale, Search, ShieldCheck, Sparkles, X
 } from 'lucide-react';
 import { useCountry, COUNTRIES } from '@/hooks/useCountry';
 
@@ -31,6 +31,9 @@ export default function Home() {
   const [sending, setSending] = useState(false);
   const [fileUrls, setFileUrls] = useState([]);
   const [showUploader, setShowUploader] = useState(false);
+  const [showMobileDisclaimer, setShowMobileDisclaimer] = useState(() =>
+    window.localStorage.getItem('taxsense_mobile_disclaimer_dismissed') !== 'true'
+  );
   const [country] = useCountry();
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
@@ -100,6 +103,16 @@ export default function Home() {
     }
   };
 
+  const dismissMobileDisclaimer = () => {
+    window.localStorage.setItem('taxsense_mobile_disclaimer_dismissed', 'true');
+    setShowMobileDisclaimer(false);
+  };
+
+  const restoreMobileDisclaimer = () => {
+    window.localStorage.removeItem('taxsense_mobile_disclaimer_dismissed');
+    setShowMobileDisclaimer(true);
+  };
+
   return (
     <div className="grid h-[calc(100dvh_-_145px_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] min-h-[360px] overflow-hidden bg-background md:h-[calc(100vh_-_164px)] md:min-h-[640px] md:grid-cols-[280px_minmax(0,1fr)]">
       <aside className="hidden min-h-0 flex-col border-r border-[#352c40] bg-[#241d2d] text-[#f8f3ec] md:flex">
@@ -142,14 +155,33 @@ export default function Home() {
                 <p className="mt-0.5 text-xs font-medium text-muted-foreground">{COUNTRIES[country].name} · AI-generated guidance</p>
               </div>
             </div>
-            <span className="hidden rounded-full bg-[#f1eee9] px-3 py-1.5 text-xs font-medium text-[#675f58] sm:inline">Information only</span>
+            <span className="hidden rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground md:inline">Information only</span>
+            {!showMobileDisclaimer && (
+              <button
+                type="button"
+                onClick={restoreMobileDisclaimer}
+                className="rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-semibold text-foreground md:hidden"
+              >
+                Information notice
+              </button>
+            )}
           </div>
         </header>
 
-        <div className="service-notice border-b px-4 py-2.5">
-          <p className="mx-auto max-w-3xl text-xs font-medium leading-5">
-            <strong>Important:</strong> TaxSense is an information guide, not a qualified tax adviser. Obtain professional advice before acting. You may choose any qualified adviser—you are not limited to professionals listed on TaxSense.
-          </p>
+        <div className={`${showMobileDisclaimer ? 'block' : 'hidden md:block'} service-notice border-b px-4 py-2.5`}>
+          <div className="mx-auto flex max-w-3xl items-start gap-3">
+            <p className="min-w-0 flex-1 text-xs font-medium leading-5">
+              <strong>Important:</strong> TaxSense is an information guide, not a qualified tax adviser. Obtain professional advice before acting. You may choose any qualified adviser—you are not limited to professionals listed on TaxSense.
+            </p>
+            <button
+              type="button"
+              onClick={dismissMobileDisclaimer}
+              className="-mr-2 -mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-current hover:bg-black/5 md:hidden"
+              aria-label="Dismiss information notice"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto">

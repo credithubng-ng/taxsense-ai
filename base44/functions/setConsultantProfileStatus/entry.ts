@@ -8,7 +8,7 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Administrator access required' }, { status: 403 });
     }
 
-    const { profileId, status, reason = '' } = await req.json();
+    const { profileId, status, reason = '', countryCode } = await req.json();
     if (!profileId || !['active', 'suspended', 'archived'].includes(status)) {
       return Response.json({ error: 'A valid profile and status are required.' }, { status: 400 });
     }
@@ -18,12 +18,19 @@ Deno.serve(async (req) => {
 
     const profile = await base44.asServiceRole.entities.ConsultantProfile.get(profileId);
     if (!profile) return Response.json({ error: 'Consultant profile not found' }, { status: 404 });
+    const approvedCountry = countryCode || profile.country_code;
+    if (status === 'active' && !['NG', 'UK'].includes(approvedCountry)) {
+      return Response.json({ error: 'Assign Nigeria or United Kingdom before publishing this consultant.' }, { status: 400 });
+    }
 
-    await base44.asServiceRole.entities.ConsultantProfile.update(profile.id, { status });
+    await base44.asServiceRole.entities.ConsultantProfile.update(profile.id, {
+      status,
+      ...(approvedCountry ? { country_code: approvedCountry } : {})
+    });
     await base44.asServiceRole.entities.ConsultantAuditLog.create({
       application_id: profile.application_id || '',
       profile_id: profile.id,
-      action: `profile_${status}`,
+      action: countryCode && countryCode !== profile.country_code ? 'profile_country_assigned' : `profile_${status}`,
       actor_email: user.email,
       reason: String(reason).trim().slice(0, 3000),
       occurred_at: new Date().toISOString()

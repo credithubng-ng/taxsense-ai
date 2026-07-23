@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AlertCircle, MessageSquare, Calendar, User, Users, CheckCircle, XCircle, MapPin, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
+import { COUNTRIES } from '@/hooks/useCountry';
 
 export default function AdminDashboard() {
   const [user, setUser] = useState(null);
@@ -14,6 +15,7 @@ export default function AdminDashboard() {
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [adminNotes, setAdminNotes] = useState('');
   const [consultantNotes, setConsultantNotes] = useState({});
+  const [consultantCountries, setConsultantCountries] = useState({});
   const [profileNotes, setProfileNotes] = useState({});
   const [rightsResponses, setRightsResponses] = useState({});
   const queryClient = useQueryClient();
@@ -97,6 +99,7 @@ export default function AdminDashboard() {
         applicationId: consultant.id,
         decision: status,
         source: consultant._source,
+        countryCode: consultant.country_code || consultantCountries[consultant.id],
         notes: consultantNotes[consultant.id] || ''
       });
       queryClient.invalidateQueries({ queryKey: ['pendingConsultants'] });
@@ -112,6 +115,7 @@ export default function AdminDashboard() {
       await base44.functions.invoke('setConsultantProfileStatus', {
         profileId: profile.id,
         status,
+        countryCode: consultantCountries[profile.id] || profile.country_code,
         reason: profileNotes[profile.id] || ''
       });
       queryClient.invalidateQueries({ queryKey: ['consultantProfiles'] });
@@ -245,6 +249,23 @@ export default function AdminDashboard() {
                     </div>
                     {c.certifications && <p className="text-sm text-slate-600"><strong>Certs:</strong> {c.certifications}</p>}
                     {c.years_experience > 0 && <p className="text-sm text-slate-600"><strong>Experience:</strong> {c.years_experience} years</p>}
+                    {c.country_code ? (
+                      <p className="text-sm text-slate-600"><strong>Country zone:</strong> {COUNTRIES[c.country_code]?.name || c.country_code}</p>
+                    ) : (
+                      <label className="block max-w-sm text-sm font-medium text-slate-700">
+                        Country zone required before approval
+                        <select
+                          value={consultantCountries[c.id] || ''}
+                          onChange={event => setConsultantCountries(current => ({ ...current, [c.id]: event.target.value }))}
+                          className="mt-2 block w-full border-2 border-slate-600 bg-white p-2"
+                        >
+                          <option value="">Choose a country</option>
+                          {Object.values(COUNTRIES).map(country => (
+                            <option key={country.code} value={country.code}>{country.flag} {country.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                    )}
                     <div className="flex flex-wrap gap-1 mt-1">
                       {(c.specializations || []).map(s => (
                         <Badge key={s} variant="secondary" className="text-xs bg-emerald-50 text-emerald-700">{s}</Badge>
@@ -297,11 +318,31 @@ export default function AdminDashboard() {
                     <h3 className="text-lg font-semibold">{profile.full_name}</h3>
                     <Badge className={profile.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>{profile.status}</Badge>
                   </div>
-                  <p className="mt-2 text-sm text-slate-600">{profile.location} · {profile.certifications || 'No certifications listed'}</p>
+                  <p className="mt-2 text-sm text-slate-600">{profile.location} · {COUNTRIES[profile.country_code]?.name || 'Country not assigned'} · {profile.certifications || 'No certifications listed'}</p>
                   <p className="mt-3 text-sm leading-6 text-slate-600">{profile.bio}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-slate-700">
+                    Approved country zone
+                    <select
+                      value={consultantCountries[profile.id] ?? profile.country_code ?? ''}
+                      onChange={event => setConsultantCountries(current => ({ ...current, [profile.id]: event.target.value }))}
+                      className="mt-2 block w-full border-2 border-slate-600 bg-white p-2"
+                    >
+                      <option value="">Choose a country</option>
+                      {Object.values(COUNTRIES).map(country => (
+                        <option key={country.code} value={country.code}>{country.flag} {country.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <Button
+                    onClick={() => handleProfileStatus(profile, profile.status)}
+                    variant="outline"
+                    className="mt-3 w-full rounded-none border-slate-600"
+                  >
+                    Save country zone
+                  </Button>
+                  <label className="mt-5 block text-sm font-medium text-slate-700">
                     Access decision reason
                     <Textarea
                       value={profileNotes[profile.id] || ''}

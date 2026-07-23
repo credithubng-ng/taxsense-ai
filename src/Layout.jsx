@@ -12,7 +12,7 @@ import DisclaimerModal from '@/components/DisclaimerModal';
 const NAV_ITEMS = [
   { page: 'Home', label: 'AI tax adviser', icon: MessageSquare },
   { page: 'TaxCalculators', label: 'Tax calculators', icon: Calculator },
-  { page: 'ConsultantDirectory', label: 'Find an expert', icon: Users },
+  { page: 'ConsultantDirectory', label: 'Consultants', icon: Users },
   { page: 'PrivacyCentre', label: 'Privacy Centre', icon: ShieldCheck },
 ];
 
@@ -208,6 +208,7 @@ export default function Layout({ children, currentPageName }) {
 
   const navItems = [
     ...NAV_ITEMS,
+    { page: 'ConsultantApply', label: 'For consultants', icon: BriefcaseBusiness },
     ...(hasConsultantAccess ? [{ page: 'ConsultantWorkspace', label: 'Consultant workspace', icon: BriefcaseBusiness }] : []),
     ...(isAdmin ? [{ page: 'AdminDashboard', label: 'Administration', icon: LayoutDashboard }] : [])
   ];

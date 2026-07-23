@@ -30,6 +30,7 @@
     },
     "full_name": { "type": "string", "maxLength": 160 },
     "location": { "type": "string", "maxLength": 160 },
+    "country_code": { "type": "string", "enum": ["NG", "UK"] },
     "years_experience": { "type": "number", "minimum": 0, "maximum": 80 },
     "certifications": { "type": "string", "maxLength": 500 },
     "website": { "type": "string", "maxLength": 500 },
@@ -51,7 +52,7 @@
     }
   },
   "required": [
-    "consultant_user_id", "contact_email", "full_name", "location", "specializations",
+    "consultant_user_id", "contact_email", "full_name", "location", "country_code", "specializations",
     "bio", "status", "approved_at"
   ],
   "rls": {
