@@ -64,19 +64,23 @@ export default function ConsultantDirectory() {
           <p className="text-sm font-bold">Choose a field</p>
           <p className="mt-1 text-xs text-muted-foreground">Choose a tax, accounting or audit field to see approved consultants who provide that service.</p>
         </div>
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Consultant fields">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="tablist" aria-label="Consultant fields">
           {['All fields', ...CONSULTANT_FIELDS].map(field => {
             const value = field === 'All fields' ? 'All' : field;
             const selected = selectedSpec === value;
+            const needsFullMobileRow = field.length > 22;
             const count = value === 'All'
               ? consultants.length
               : consultants.filter(consultant => (consultant.specializations || []).includes(value)).length;
             return (
               <button key={field} role="tab" aria-selected={selected} onClick={() => setSelectedSpec(value)}
-                className={`rounded-full border px-3.5 py-2 text-sm font-semibold ${
+                className={`inline-flex min-h-11 items-center justify-center rounded-2xl border px-2.5 py-2 text-center text-xs font-semibold leading-4 sm:min-h-0 sm:rounded-full sm:px-3.5 sm:text-sm ${
+                  needsFullMobileRow ? 'col-span-2 sm:col-auto' : ''
+                } ${
                   selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:border-primary/50'
                 }`}>
-                {field} <span className={selected ? 'text-primary-foreground/85' : 'text-muted-foreground'}>({count})</span>
+                <span>{field}</span>
+                <span className={`ml-1 shrink-0 ${selected ? 'text-primary-foreground/85' : 'text-muted-foreground'}`}>({count})</span>
               </button>
             );
           })}
