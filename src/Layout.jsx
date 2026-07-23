@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useCountry, COUNTRIES } from '@/hooks/useCountry';
+import DisclaimerModal from '@/components/DisclaimerModal';
 
 const NAV_ITEMS = [
   { page: 'Home', label: 'AI tax adviser', icon: MessageSquare },
@@ -145,11 +146,13 @@ export default function Layout({ children, currentPageName }) {
   const navigate = useNavigate();
   const location = useLocation();
   const isChildPage = location.pathname !== '/';
+  const [disclaimerAccepted, setDisclaimerAccepted] = React.useState(false);
 
   React.useEffect(() => {
     base44.auth.me()
       .then(async u => {
         setUser(u);
+        setDisclaimerAccepted(localStorage.getItem(`taxsense_disclaimer_${u.id}`) === '1');
         if (u.role !== 'admin') {
           try {
             const workspace = await base44.functions.invoke('getConsultantWorkspace');
@@ -248,11 +251,13 @@ export default function Layout({ children, currentPageName }) {
         </div>
       </div>
 
-      <div className="service-notice border-b">
-        <div className="gov-width-container py-3 text-xs font-medium leading-5">
-          TaxSense is independent, is not a government service and does not provide professional tax advice. Seek advice from any suitably qualified professional before acting.
+      {!disclaimerAccepted && (
+        <div className="service-notice border-b">
+          <div className="gov-width-container py-3 text-xs font-medium leading-5">
+            TaxSense is independent, is not a government service and does not provide professional tax advice. Seek advice from any suitably qualified professional before acting.
+          </div>
         </div>
-      </div>
+      )}
 
       <main className={currentPageName === 'Home' ? '' : 'gov-width-container py-8 sm:py-10'}>{children}</main>
 
@@ -274,6 +279,13 @@ export default function Layout({ children, currentPageName }) {
           </Link>
         ))}
       </nav>
+      <DisclaimerModal
+        open={!!user && !disclaimerAccepted}
+        onAccept={() => {
+          if (user) localStorage.setItem(`taxsense_disclaimer_${user.id}`, '1');
+          setDisclaimerAccepted(true);
+        }}
+      />
       <MobileSelectOverlay />
     </div>
   );
