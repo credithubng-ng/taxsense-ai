@@ -39,6 +39,39 @@
     --sidebar-ring: 22 82% 65%;
   }
 
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --background: 267 25% 9%;
+      --foreground: 36 30% 96%;
+      --card: 266 22% 14%;
+      --card-foreground: 36 30% 96%;
+      --popover: 266 22% 14%;
+      --popover-foreground: 36 30% 96%;
+      --primary: 252 82% 72%;
+      --primary-foreground: 267 30% 10%;
+      --secondary: 266 19% 21%;
+      --secondary-foreground: 36 30% 96%;
+      --muted: 266 16% 19%;
+      --muted-foreground: 32 15% 72%;
+      --accent: 265 24% 23%;
+      --accent-foreground: 36 30% 96%;
+      --destructive: 356 77% 66%;
+      --destructive-foreground: 267 30% 9%;
+      --border: 266 14% 32%;
+      --input: 266 14% 45%;
+      --ring: 22 92% 72%;
+      --sidebar-background: 267 32% 7%;
+      --sidebar-foreground: 36 30% 96%;
+      --sidebar-primary: 252 82% 72%;
+      --sidebar-primary-foreground: 267 30% 9%;
+      --sidebar-accent: 266 22% 18%;
+      --sidebar-accent-foreground: 36 30% 96%;
+      --sidebar-border: 266 15% 28%;
+      --sidebar-ring: 22 92% 72%;
+    }
+  }
+
   * {
     @apply border-border;
   }
@@ -68,8 +101,21 @@
     @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#f4a261]/45;
   }
 
+  button, [role="button"], [role="tab"], [role="menuitem"], nav a, svg {
+    @apply select-none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   input, textarea, select {
     @apply rounded-xl border border-[#cfc7be] bg-white;
+  }
+
+  @media (max-width: 767px) {
+    select {
+      width: 100%;
+      min-height: 3rem;
+      cursor: pointer;
+    }
   }
 }
 

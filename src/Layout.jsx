@@ -15,6 +15,92 @@ const NAV_ITEMS = [
   { page: 'PrivacyCentre', label: 'Privacy Centre', icon: ShieldCheck },
 ];
 
+function MobileSelectOverlay() {
+  const [selectNode, setSelectNode] = React.useState(null);
+  const [options, setOptions] = React.useState([]);
+
+  React.useEffect(() => {
+    const openMobileSelect = event => {
+      if (window.innerWidth >= 768) return;
+      const select = event.target.closest?.('select');
+      if (!select || select.disabled) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setSelectNode(select);
+      setOptions(Array.from(select.options).map(option => ({
+        label: option.label,
+        value: option.value,
+        disabled: option.disabled,
+        selected: option.selected
+      })));
+    };
+
+    document.addEventListener('pointerdown', openMobileSelect, true);
+    return () => document.removeEventListener('pointerdown', openMobileSelect, true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!selectNode) return undefined;
+    const closeOnResize = () => {
+      if (window.innerWidth >= 768) setSelectNode(null);
+    };
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') setSelectNode(null);
+    };
+    window.addEventListener('resize', closeOnResize);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      window.removeEventListener('resize', closeOnResize);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [selectNode]);
+
+  const chooseOption = option => {
+    if (!selectNode || option.disabled) return;
+    const valueSetter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set;
+    valueSetter?.call(selectNode, option.value);
+    selectNode.dispatchEvent(new Event('input', { bubbles: true }));
+    selectNode.dispatchEvent(new Event('change', { bubbles: true }));
+    selectNode.focus();
+    setSelectNode(null);
+  };
+
+  if (!selectNode) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-end bg-[#15101c]/70 md:hidden" role="presentation" onClick={() => setSelectNode(null)}>
+      <section
+        className="max-h-[82dvh] w-full overflow-hidden rounded-t-3xl bg-background pb-[env(safe-area-inset-bottom)] text-foreground shadow-2xl"
+        role="dialog"
+        aria-modal="true"
+        aria-label={selectNode.getAttribute('aria-label') || selectNode.labels?.[0]?.innerText || 'Choose an option'}
+        onClick={event => event.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b px-5 py-4">
+          <h2 className="text-lg font-bold">{selectNode.labels?.[0]?.innerText?.split('\n')[0] || 'Choose an option'}</h2>
+          <button type="button" onClick={() => setSelectNode(null)} className="rounded-xl p-2" aria-label="Close options"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="max-h-[calc(82dvh-4rem-env(safe-area-inset-bottom))] overflow-y-auto p-3">
+          {options.map(option => (
+            <button
+              type="button"
+              key={`${option.value}-${option.label}`}
+              disabled={option.disabled}
+              onClick={() => chooseOption(option)}
+              className={`flex min-h-12 w-full items-center justify-between rounded-xl px-4 py-3 text-left disabled:opacity-40 ${
+                option.selected ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'
+              }`}
+            >
+              <span>{option.label}</span>
+              {option.selected && <span aria-hidden="true">✓</span>}
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function TaxSenseWordmark({ inverse = false }) {
   return (
     <Link to={createPageUrl('Home')} className={`inline-flex items-center gap-3 font-bold no-underline ${inverse ? 'text-white' : 'text-[#0b0c0c]'}`}>
@@ -83,7 +169,14 @@ export default function Layout({ children, currentPageName }) {
     if (!user) window.location.href = createPageUrl('Landing');
   }, [authChecked, user, isPublicPage]);
 
-  if (isPublicPage) return <>{children}</>;
+  if (isPublicPage) {
+    return (
+      <div className="min-h-screen pt-[env(safe-area-inset-top)]">
+        {children}
+        <MobileSelectOverlay />
+      </div>
+    );
+  }
 
   if (currentPageName === 'AdminDashboard') {
     if (!authChecked) {
@@ -100,7 +193,12 @@ export default function Layout({ children, currentPageName }) {
         </div>
       );
     }
-    return <AdminShell user={user}>{children}</AdminShell>;
+    return (
+      <div className="min-h-screen pt-[env(safe-area-inset-top)]">
+        <AdminShell user={user}>{children}</AdminShell>
+        <MobileSelectOverlay />
+      </div>
+    );
   }
 
   const navItems = [
@@ -110,7 +208,7 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#fbfaf7]">
+    <div className="min-h-screen bg-[#fbfaf7] pt-[env(safe-area-inset-top)] pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
       <header className="bg-[#241d2d] text-white">
         <div className="gov-width-container flex h-20 items-center justify-between gap-4">
           <TaxSenseWordmark inverse />
@@ -149,6 +247,26 @@ export default function Layout({ children, currentPageName }) {
       </div>
 
       <main className={currentPageName === 'Home' ? '' : 'gov-width-container py-8 sm:py-10'}>{children}</main>
+
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[#ded7cf] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_30px_rgba(36,29,45,0.12)] backdrop-blur md:hidden"
+        aria-label="Mobile navigation"
+      >
+        {NAV_ITEMS.map(({ page, icon: Icon }) => (
+          <Link
+            key={page}
+            to={createPageUrl(page)}
+            aria-current={currentPageName === page ? 'page' : undefined}
+            className={`flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold no-underline ${
+              currentPageName === page ? 'text-[#6c4ee3]' : 'text-[#675f58]'
+            }`}
+          >
+            <Icon className="h-5 w-5" aria-hidden="true" />
+            <span>{page === 'Home' ? 'AI Advisor' : page === 'TaxCalculators' ? 'Calculators' : page === 'ConsultantDirectory' ? 'Directory' : 'Privacy'}</span>
+          </Link>
+        ))}
+      </nav>
+      <MobileSelectOverlay />
     </div>
   );
 }

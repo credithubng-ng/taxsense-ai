@@ -7,31 +7,37 @@ import { Info } from 'lucide-react';
 const fmt = (n) => "₦" + Number(n).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtInput = (val) => { const num = val.replace(/,/g, '').replace(/[^0-9.]/g, ''); const parts = num.split('.'); parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return parts.slice(0, 2).join('.'); };
 
+const SMALL_COMPANY_TURNOVER_LIMIT = 100_000_000;
+const SMALL_COMPANY_FIXED_ASSET_LIMIT = 250_000_000;
+
 const TIERS = [
-  { label: "Small Company", max: 50_000_000, rate: 0, color: "text-emerald-700", badge: "bg-emerald-100 text-emerald-700" },
-  { label: "Large Company", max: Infinity, rate: 0.30, color: "text-red-700", badge: "bg-red-100 text-red-700" },
+  { label: "Small Company", rate: 0, description: "Turnover ≤ ₦100M and fixed assets ≤ ₦250M", badge: "bg-emerald-100 text-emerald-700" },
+  { label: "Other Company", rate: 0.30, description: "Above either small-company threshold", badge: "bg-red-100 text-red-700" },
 ];
 
 const DEV_LEVY = 0.04; // Development levy replaces education tax
 
 export default function CITCalculator() {
   const [turnover, setTurnover] = useState('');
+  const [fixedAssets, setFixedAssets] = useState('');
   const [profit, setProfit] = useState('');
 
   const t = parseFloat(turnover.replace(/,/g, '')) || 0;
+  const a = parseFloat(fixedAssets.replace(/,/g, '')) || 0;
   const p = parseFloat(profit.replace(/,/g, '')) || 0;
 
-  const tier = useMemo(() => TIERS.find(tier => t <= tier.max) || TIERS[2], [t]);
+  const hasClassificationInputs = turnover.trim() !== '' && fixedAssets.trim() !== '';
+  const isSmallCompany = t <= SMALL_COMPANY_TURNOVER_LIMIT && a <= SMALL_COMPANY_FIXED_ASSET_LIMIT;
+  const tier = useMemo(() => isSmallCompany ? TIERS[0] : TIERS[1], [isSmallCompany]);
 
   const cit = p * tier.rate;
   const devLevy = tier.rate === 0 ? 0 : p * DEV_LEVY; // Small companies exempt from Dev Levy
   const totalTax = cit + devLevy;
   const netProfit = p - totalTax;
-  const effective = p > 0 ? (totalTax / p) * 100 : 0;
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="space-y-2">
           <Label>Annual Turnover</Label>
           <div className="relative">
@@ -39,6 +45,14 @@ export default function CITCalculator() {
             <Input className="pl-7" placeholder="0.00" value={turnover} onChange={e => setTurnover(fmtInput(e.target.value))} />
           </div>
           <p className="text-xs text-slate-500">Used to determine your company size tier</p>
+        </div>
+        <div className="space-y-2">
+          <Label>Total Fixed Assets</Label>
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-medium">₦</span>
+            <Input className="pl-7" placeholder="0.00" value={fixedAssets} onChange={e => setFixedAssets(fmtInput(e.target.value))} />
+          </div>
+          <p className="text-xs text-slate-500">Also required for small-company status</p>
         </div>
         <div className="space-y-2">
           <Label>Assessable Profit</Label>
@@ -50,16 +64,14 @@ export default function CITCalculator() {
         </div>
       </div>
 
-      {t > 0 && (
+      {hasClassificationInputs && (
         <div className="rounded-lg border border-slate-200 p-4 space-y-3">
           <p className="text-sm font-semibold text-slate-700">Company Classification</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {TIERS.map((tt) => (
               <div key={tt.label} className={`rounded-lg border p-3 transition-all ${tier.label === tt.label ? 'ring-2 ring-emerald-500 border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white opacity-60'}`}>
                 <p className="text-xs font-semibold text-slate-600">{tt.label}</p>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  {tt.max === Infinity ? 'Above ₦50M turnover' : 'Up to ₦50M turnover'}
-                </p>
+                <p className="text-xs text-slate-500 mt-0.5">{tt.description}</p>
                 <Badge className={`mt-2 text-xs ${tt.badge}`}>{(tt.rate * 100).toFixed(0)}% CIT</Badge>
               </div>
             ))}
@@ -67,7 +79,13 @@ export default function CITCalculator() {
         </div>
       )}
 
-      {p > 0 && (
+      {p > 0 && !hasClassificationInputs && (
+        <div className="gov-warning text-sm">
+          Enter both annual turnover and total fixed assets before relying on the estimate.
+        </div>
+      )}
+
+      {p > 0 && hasClassificationInputs && (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
@@ -119,7 +137,7 @@ export default function CITCalculator() {
 
       <div className="flex gap-2 bg-blue-50 border border-blue-100 rounded-lg p-3 text-xs text-blue-700">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
-        <p>Based on <strong>Nigeria Tax Act 2025, Section 56</strong>. Small companies (turnover ≤ ₦50M, fixed assets ≤ ₦250M) pay 0% CIT and are exempt from Development Levy. Large companies (above ₦50M) pay 30% CIT + 4% Development Levy. Professional services firms cannot qualify as small companies.</p>
+        <p>Based on the <strong>Nigeria Tax Act 2025, sections 56 and 59</strong>, effective 1 January 2026. A small company (turnover ≤ ₦100M and fixed assets ≤ ₦250M) pays 0% CIT and is exempt from Development Levy. A company above either threshold is estimated at 30% CIT plus 4% Development Levy.</p>
       </div>
     </div>
   );
