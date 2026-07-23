@@ -8,7 +8,7 @@
     "professional_email": { "type": "string", "maxLength": 254 },
     "phone": { "type": "string", "maxLength": 40 },
     "location": { "type": "string", "maxLength": 160 },
-    "country_code": { "type": "string", "enum": ["NG", "UK"] },
+    "country_code": { "type": "string", "minLength": 2, "maxLength": 12 },
     "years_experience": { "type": "number", "minimum": 0, "maximum": 80 },
     "certifications": { "type": "string", "maxLength": 500 },
     "website": { "type": "string", "maxLength": 500 },

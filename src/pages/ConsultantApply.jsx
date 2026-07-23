@@ -9,10 +9,10 @@ import { createPageUrl } from '@/utils';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CONSULTANT_FIELDS } from '@/lib/consultantFields';
-import { useCountry, COUNTRIES } from '@/hooks/useCountry';
+import { useCountry } from '@/hooks/useCountry';
 
 export default function ConsultantApply() {
-  const [selectedCountry] = useCountry();
+  const [selectedCountry, , jurisdictions] = useCountry();
   const [form, setForm] = useState({
     full_name: '',
     email: '',
@@ -120,7 +120,7 @@ export default function ConsultantApply() {
               Country where you provide consultancy services *
               <select required value={form.country_code} onChange={e => setForm(p => ({ ...p, country_code: e.target.value }))}
                 className="mt-2 block w-full border-2 border-slate-400 bg-white p-3">
-                {Object.values(COUNTRIES).map(country => (
+                {jurisdictions.map(country => (
                   <option key={country.code} value={country.code}>{country.flag} {country.name}</option>
                 ))}
               </select>

@@ -19,8 +19,11 @@ Deno.serve(async (req) => {
     const profile = await base44.asServiceRole.entities.ConsultantProfile.get(profileId);
     if (!profile) return Response.json({ error: 'Consultant profile not found' }, { status: 404 });
     const approvedCountry = countryCode || profile.country_code;
-    if (status === 'active' && !['NG', 'UK'].includes(approvedCountry)) {
-      return Response.json({ error: 'Assign Nigeria or United Kingdom before publishing this consultant.' }, { status: 400 });
+    const jurisdictions = approvedCountry
+      ? await base44.asServiceRole.entities.Jurisdiction.filter({ code: approvedCountry, status: 'active' })
+      : [];
+    if (status === 'active' && !jurisdictions.length) {
+      return Response.json({ error: 'Assign an active jurisdiction before publishing this consultant.' }, { status: 400 });
     }
 
     await base44.asServiceRole.entities.ConsultantProfile.update(profile.id, {

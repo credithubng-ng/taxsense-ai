@@ -7,15 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MapPin, Search, ExternalLink, Linkedin, ShieldCheck, BriefcaseBusiness } from 'lucide-react';
 import ConsultantRequestModal from '../components/consultants/ConsultantRequestModal';
-import { useCountry, COUNTRIES } from '@/hooks/useCountry';
+import { useCountry } from '@/hooks/useCountry';
 import { CONSULTANT_FIELDS } from '@/lib/consultantFields';
 
 export default function ConsultantDirectory() {
   const [search, setSearch] = useState('');
   const [selectedSpec, setSelectedSpec] = useState('All');
   const [requestingConsultant, setRequestingConsultant] = useState(null);
-  const [country, setCountry] = useCountry();
-  const countryInfo = COUNTRIES[country];
+  const [country, setCountry, jurisdictions, , countryInfo] = useCountry();
 
   const { data: consultants = [] } = useQuery({
     queryKey: ['consultants', country],
@@ -45,7 +44,7 @@ export default function ConsultantDirectory() {
           <p className="mt-3 leading-7 text-muted-foreground">Browse approved consultants by country, field and location, then send a consultation request.</p>
         </div>
         <div className="inline-flex rounded-xl border border-border bg-card p-1.5 shadow-sm" aria-label="Consultant country">
-          {Object.values(COUNTRIES).map(option => (
+          {jurisdictions.map(option => (
             <button key={option.code} onClick={() => setCountry(option.code)}
               className={`rounded-lg px-4 py-2 text-sm font-bold ${country === option.code ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
               {option.flag} {option.name}
@@ -56,7 +55,7 @@ export default function ConsultantDirectory() {
 
       <div className="flex items-start gap-3 rounded-2xl border border-primary/15 bg-accent/55 p-4">
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-        <div><p className="text-sm font-semibold">Approved for listing, not endorsed</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Every displayed profile has passed the TaxSense application review for {countryInfo.name}. Approval permits directory access; it is not a professional recommendation or guarantee. Perform your own checks and choose any suitably qualified adviser, including consultants not listed here.</p></div>
+        <div><p className="text-sm font-semibold">Approved for listing, not endorsed</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Every displayed profile has passed the TaxSense application review for {countryInfo?.name || 'this jurisdiction'}. Approval permits directory access; it is not a professional recommendation or guarantee. Perform your own checks and choose any suitably qualified adviser, including consultants not listed here.</p></div>
       </div>
 
       <section className="premium-card space-y-4 p-4">
@@ -91,7 +90,7 @@ export default function ConsultantDirectory() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder={`Search approved consultants in ${countryInfo.name}`}
+            placeholder={`Search approved consultants in ${countryInfo?.name || 'this jurisdiction'}`}
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="h-11 rounded-xl border-0 bg-muted/70 pl-10 shadow-none"
@@ -103,7 +102,7 @@ export default function ConsultantDirectory() {
         <Card className="premium-card border-dashed p-12 text-center shadow-none">
           <BriefcaseBusiness className="mx-auto h-8 w-8 text-primary" />
           <h2 className="mt-4 text-lg font-bold">No approved consultants found</h2>
-          <p className="mt-2 text-muted-foreground">There are currently no approved {selectedSpec === 'All' ? '' : `${selectedSpec} `}consultants matching your search in {countryInfo.name}.</p>
+          <p className="mt-2 text-muted-foreground">There are currently no approved {selectedSpec === 'All' ? '' : `${selectedSpec} `}consultants matching your search in {countryInfo?.name || 'this jurisdiction'}.</p>
           <button onClick={() => { setSelectedSpec('All'); setSearch(''); }} className="gov-link mt-4 font-semibold">Clear filters</button>
         </Card>
       ) : (
@@ -119,7 +118,7 @@ export default function ConsultantDirectory() {
                   <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                     <MapPin className="h-3.5 w-3.5" />{consultant.location}
                   </div>
-                  <p className="mt-1 text-xs font-semibold text-primary">Approved for {countryInfo.name}</p>
+                  <p className="mt-1 text-xs font-semibold text-primary">Approved for {countryInfo?.name || country}</p>
                 </div>
                 {consultant.years_experience > 0 && (
                   <div className="rounded-lg bg-accent px-2.5 py-2 text-center">

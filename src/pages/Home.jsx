@@ -7,7 +7,7 @@ import {
   ArrowUp, Bot, FileText, Loader2, MessageSquare, MoreHorizontal,
   Paperclip, Plus, Scale, Search, ShieldCheck, Sparkles, X
 } from 'lucide-react';
-import { useCountry, COUNTRIES } from '@/hooks/useCountry';
+import { useCountry } from '@/hooks/useCountry';
 
 const SUGGESTIONS = {
   NG: [
@@ -21,6 +21,11 @@ const SUGGESTIONS = {
     ['Pension relief', 'Help me understand pension tax relief'],
   ],
 };
+const GENERIC_SUGGESTIONS = [
+  ['Tax position', 'Help me understand which tax rules may apply to me'],
+  ['Prepare to file', 'What information should I prepare before filing?'],
+  ['Check deductions', 'Help me understand common allowable deductions'],
+];
 
 export default function Home() {
   const [user, setUser] = useState(null);
@@ -31,15 +36,25 @@ export default function Home() {
   const [sending, setSending] = useState(false);
   const [fileUrls, setFileUrls] = useState([]);
   const [showUploader, setShowUploader] = useState(false);
+  const [approvedTaxLaw, setApprovedTaxLaw] = useState(null);
   const [showMobileDisclaimer, setShowMobileDisclaimer] = useState(() =>
     window.localStorage.getItem('taxsense_mobile_disclaimer_dismissed') !== 'true'
   );
-  const [country] = useCountry();
+  const [country, , , , countryInfo] = useCountry();
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
 
   useEffect(() => { base44.auth.me().then(setUser).catch(() => {}); }, []);
   useEffect(() => { if (user) loadConversations(); }, [user]);
+  useEffect(() => {
+    if (!country) return;
+    base44.entities.TaxLawVersion.filter({
+      jurisdiction_code: country,
+      status: 'published'
+    }, '-effective_from', 1)
+      .then(records => setApprovedTaxLaw(records?.[0] || null))
+      .catch(() => setApprovedTaxLaw(null));
+  }, [country]);
   useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
   useEffect(() => {
     if (!activeConversation) return;
@@ -62,7 +77,11 @@ export default function Home() {
   const newConversation = async () => {
     const conv = await base44.agents.createConversation({
       agent_name: 'taxsense',
-      metadata: { name: `Tax question · ${new Date().toLocaleDateString()}` }
+      metadata: {
+        name: `Tax question · ${new Date().toLocaleDateString()}`,
+        jurisdiction_code: country,
+        tax_law_version_id: approvedTaxLaw?.id || ''
+      }
     });
     setConversations(prev => [conv, ...prev]);
     setActiveConversation(conv);
@@ -80,12 +99,29 @@ export default function Home() {
       if (!conv) {
         conv = await base44.agents.createConversation({
           agent_name: 'taxsense',
-          metadata: { name: `Tax question · ${new Date().toLocaleDateString()}` }
+          metadata: {
+            name: `Tax question · ${new Date().toLocaleDateString()}`,
+            jurisdiction_code: country,
+            tax_law_version_id: approvedTaxLaw?.id || ''
+          }
         });
         setConversations(prev => [conv, ...prev]);
         setActiveConversation(conv);
       }
-      const userMsg = { role: 'user', content, file_urls: fileUrls };
+      const visibleContent = content.trim() || 'Please review the attached document.';
+      const approvedContext = approvedTaxLaw
+        ? `Approved law version: ${approvedTaxLaw.title}; tax period: ${approvedTaxLaw.tax_period}; effective from: ${approvedTaxLaw.effective_from}.
+Approved rule summary:
+${approvedTaxLaw.approved_summary}
+Official sources:
+${(approvedTaxLaw.source_urls || []).join('\n')}`
+        : 'No approved tax-law version is published for this jurisdiction. Do not invent or infer jurisdiction-specific rates, thresholds, deadlines or legal conclusions. Explain the limitation and direct the user to official sources or a qualified professional.';
+      const agentContent = `<!-- taxsense-context
+The user selected ${countryInfo?.name || country} (${country}). Apply only this jurisdiction.
+${approvedContext}
+-->
+${visibleContent}`;
+      const userMsg = { role: 'user', content: agentContent, file_urls: fileUrls };
       setMessages(prev => [...prev, userMsg]);
       setInput('');
       setFileUrls([]);
@@ -152,7 +188,7 @@ export default function Home() {
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#ede9ff] text-[#6c4ee3]"><Bot className="h-5 w-5" /></span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{activeConversation?.metadata?.name || 'TaxSense Assistant'}</p>
-                <p className="mt-0.5 text-xs font-medium text-muted-foreground">{COUNTRIES[country].name} · AI-generated guidance</p>
+                <p className="mt-0.5 text-xs font-medium text-muted-foreground">{countryInfo?.name || 'Selected jurisdiction'} · AI-generated guidance</p>
               </div>
             </div>
             <span className="hidden rounded-full bg-muted px-3 py-1.5 text-xs font-semibold text-muted-foreground md:inline">Information only</span>
@@ -192,7 +228,7 @@ export default function Home() {
                 <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">How can I help with your tax question?</h1>
                 <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">Describe your situation in plain language. I can explain concepts, identify missing information and help you prepare questions for a qualified professional.</p>
                 <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                  {SUGGESTIONS[country].map(([label, prompt]) => (
+                  {(SUGGESTIONS[country] || GENERIC_SUGGESTIONS).map(([label, prompt]) => (
                     <button key={prompt} onClick={() => sendMessage(prompt)}
                       className="rounded-2xl border border-border bg-card p-4 text-left text-card-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md">
                       <span className="text-xs font-bold text-primary">{label}</span>
@@ -230,7 +266,7 @@ export default function Home() {
                 value={input}
                 onChange={event => setInput(event.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={`Message TaxSense about ${COUNTRIES[country].name} tax`}
+                placeholder={`Message TaxSense about ${countryInfo?.name || 'your'} tax`}
                 disabled={sending}
                 rows={2}
                 className="w-full resize-none border-0 bg-transparent px-3 py-2 text-base leading-6 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0"

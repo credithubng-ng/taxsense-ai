@@ -17,8 +17,12 @@ Deno.serve(async (req) => {
     if (!user) return Response.json({ error: 'Authentication required' }, { status: 401 });
 
     const input = await req.json();
-    const countryCode = String(input.country_code || '');
-    if (!['NG', 'UK'].includes(countryCode)) {
+    const countryCode = String(input.country_code || '').trim().toUpperCase();
+    const jurisdictions = await base44.asServiceRole.entities.Jurisdiction.filter({
+      code: countryCode,
+      status: 'active'
+    });
+    if (!jurisdictions.length) {
       return Response.json({ error: 'Choose the country where you provide consultancy services.' }, { status: 400 });
     }
     if (!input.privacy_acknowledged) {

@@ -52,7 +52,7 @@ export default function Landing() {
           <div>
             <h1 className="max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">Understand your tax position and what to do next</h1>
             <p className="mt-7 max-w-2xl text-xl leading-8">
-              Use TaxSense to ask questions, estimate tax and find professional support for Nigerian and UK tax matters.
+              Use TaxSense to ask questions, estimate tax and find professional support based on the tax rules that apply to you.
             </p>
             <button onClick={start} className="premium-button mt-8 text-lg">Start now <ArrowRight className="h-5 w-5" /></button>
             <p className="gov-inset mt-8 max-w-2xl">TaxSense provides information and estimates. It does not replace statutory guidance, tax filings or advice from a qualified professional.</p>
@@ -76,7 +76,7 @@ export default function Landing() {
               {[
                 [MessageSquare, 'Ask a tax question', 'Explain your situation in plain English and see the facts and assumptions used in the response.', 'Use the AI tax adviser'],
                 [Calculator, 'Estimate tax', 'Use guided calculators and review a clear breakdown of the figures used.', 'View tax calculators'],
-                [Users, 'Find a consultant', 'Browse approved consultant profiles for your selected country by field and location.', 'View approved consultants'],
+                [Users, 'Find a consultant', 'Browse approved consultant profiles for your selected jurisdiction by field and location.', 'View approved consultants'],
               ].map(([Icon, title, copy, link]) => (
                 <article key={title}>
                   <Icon className="h-8 w-8 text-[#1d70b8]" />

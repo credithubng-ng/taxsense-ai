@@ -1,0 +1,22 @@
+{
+  "name": "TaxLawSourceSnapshot",
+  "type": "object",
+  "properties": {
+    "jurisdiction_code": { "type": "string", "minLength": 2, "maxLength": 12 },
+    "source_url": { "type": "string", "format": "uri", "maxLength": 1000 },
+    "content_hash": { "type": "string", "maxLength": 128 },
+    "content_excerpt": { "type": "string", "maxLength": 20000 },
+    "source_last_modified": { "type": "string", "maxLength": 200 },
+    "checked_at": { "type": "string", "format": "date-time" },
+    "changed": { "type": "boolean" },
+    "status": { "type": "string", "enum": ["review_required", "unchanged", "failed"] },
+    "error_message": { "type": "string", "maxLength": 1000 }
+  },
+  "required": ["jurisdiction_code", "source_url", "checked_at", "changed", "status"],
+  "rls": {
+    "create": false,
+    "read": { "user_condition": { "role": "admin" } },
+    "update": false,
+    "delete": false
+  }
+}

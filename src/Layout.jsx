@@ -3,10 +3,10 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import {
   ArrowLeft, Bot, BriefcaseBusiness, Calculator, ChevronDown, LayoutDashboard, Loader2,
-  LogOut, MessageSquare, ShieldAlert, ShieldCheck, Users, X
+  Globe2, LogOut, MessageSquare, ShieldAlert, ShieldCheck, Users, X
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
-import { useCountry, COUNTRIES } from '@/hooks/useCountry';
+import { AUTO_JURISDICTION, useCountry } from '@/hooks/useCountry';
 import DisclaimerModal from '@/components/DisclaimerModal';
 
 const NAV_ITEMS = [
@@ -142,7 +142,7 @@ export default function Layout({ children, currentPageName }) {
   const [user, setUser] = React.useState(null);
   const [authChecked, setAuthChecked] = React.useState(false);
   const [hasConsultantAccess, setHasConsultantAccess] = React.useState(false);
-  const [country, setCountry] = useCountry();
+  const [country, setCountry, jurisdictions, jurisdictionMode] = useCountry();
   const navigate = useNavigate();
   const location = useLocation();
   const isChildPage = location.pathname !== '/';
@@ -226,6 +226,19 @@ export default function Layout({ children, currentPageName }) {
             <TaxSenseWordmark inverse />
           </div>
           <div className="flex items-center gap-4">
+            <label className="relative md:hidden">
+              <span className="sr-only">Tax jurisdiction</span>
+              <Globe2 className="pointer-events-none absolute left-2.5 top-3 h-4 w-4 text-white/80" />
+              <select
+                value={jurisdictionMode === AUTO_JURISDICTION ? AUTO_JURISDICTION : country}
+                onChange={event => setCountry(event.target.value)}
+                className="max-w-[132px] appearance-none rounded-lg border border-white/25 bg-white/10 py-2.5 pl-8 pr-6 text-xs font-semibold text-white"
+              >
+                <option value={AUTO_JURISDICTION}>Automatic</option>
+                {jurisdictions.map(item => <option key={item.code} value={item.code}>{item.flag} {item.name}</option>)}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2 top-3.5 h-3.5 w-3.5 text-white/80" />
+            </label>
             <span className="hidden text-sm sm:inline">{user?.full_name || user?.email}</span>
             <button onClick={() => base44.auth.logout()} className="inline-flex items-center gap-2 font-semibold text-white hover:text-[#d8cff8]"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Sign out</span></button>
           </div>
@@ -244,8 +257,13 @@ export default function Layout({ children, currentPageName }) {
           </nav>
           <label className="relative hidden md:block">
             <span className="sr-only">Tax jurisdiction</span>
-            <select value={country} onChange={e => setCountry(e.target.value)} className="min-w-48 appearance-none rounded-xl border border-[#cfc7be] bg-[#fbfaf7] py-2 pl-3 pr-9 text-sm">
-              {Object.values(COUNTRIES).map(c => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}
+            <select
+              value={jurisdictionMode === AUTO_JURISDICTION ? AUTO_JURISDICTION : country}
+              onChange={e => setCountry(e.target.value)}
+              className="min-w-48 appearance-none rounded-xl border border-[#cfc7be] bg-[#fbfaf7] py-2 pl-3 pr-9 text-sm"
+            >
+              <option value={AUTO_JURISDICTION}>◎ Automatic location</option>
+              {jurisdictions.map(c => <option key={c.code} value={c.code}>{c.flag} {c.name}</option>)}
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 top-3 h-4 w-4" />
           </label>

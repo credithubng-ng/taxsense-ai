@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Building2, ChevronRight, ClipboardList, Info,
+  Building2, Calculator, ChevronRight, ClipboardList, Info,
   PiggyBank, Shield, ShoppingCart, Users
 } from 'lucide-react';
 import PAYECalculator from '@/components/calculators/PAYECalculator';
@@ -12,7 +12,7 @@ import UKIncomeTaxCalculator from '@/components/calculators/uk/UKIncomeTaxCalcul
 import UKNICCalculator from '@/components/calculators/uk/UKNICCalculator';
 import UKVATCalculator from '@/components/calculators/uk/UKVATCalculator';
 import UKCITCalculator from '@/components/calculators/uk/UKCITCalculator';
-import { useCountry, COUNTRIES } from '@/hooks/useCountry';
+import { useCountry } from '@/hooks/useCountry';
 
 const NG_CALCULATORS = [
   { id: 'paye', label: 'PAYE', icon: Users, description: 'Employment income estimate', component: PAYECalculator },
@@ -30,16 +30,16 @@ const UK_CALCULATORS = [
 ];
 
 export default function TaxCalculators() {
-  const [country, setCountry] = useCountry();
-  const calculators = country === 'UK' ? UK_CALCULATORS : NG_CALCULATORS;
-  const countryInfo = COUNTRIES[country];
-  const [active, setActive] = useState(calculators[0].id);
+  const [country, setCountry, jurisdictions, , countryInfo] = useCountry();
+  const calculatorSets = { NG: NG_CALCULATORS, UK: UK_CALCULATORS };
+  const calculators = calculatorSets[country] || [];
+  const [active, setActive] = useState(calculators[0]?.id || '');
   const panelRef = React.useRef(null);
 
-  React.useEffect(() => setActive(calculators[0].id), [country]);
+  React.useEffect(() => setActive(calculators[0]?.id || ''), [country]);
 
   const current = calculators.find(c => c.id === active) || calculators[0];
-  const ActiveComponent = current.component;
+  const ActiveComponent = current?.component;
 
   const handleSelect = id => {
     setActive(id);
@@ -57,7 +57,7 @@ export default function TaxCalculators() {
           </p>
         </div>
         <div className="inline-flex rounded-xl border border-border bg-card p-1.5 shadow-sm">
-          {Object.values(COUNTRIES).map(c => (
+          {jurisdictions.map(c => (
             <button key={c.code} onClick={() => setCountry(c.code)}
               className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${country === c.code ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}>
               {c.flag} {c.name}
@@ -70,13 +70,25 @@ export default function TaxCalculators() {
         <div className="flex items-start gap-3">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <div>
-            <p className="text-sm font-semibold">{countryInfo.name} calculation context</p>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">Estimates currently reference {countryInfo.law}. TaxSense is an information guide, not a qualified professional adviser. Confirm the applicable rules and obtain independent professional advice before acting.</p>
+            <p className="text-sm font-semibold">{countryInfo?.name || 'Selected jurisdiction'} calculation context</p>
+            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+              {countryInfo?.law ? `Estimates currently reference ${countryInfo.law}. ` : ''}
+              TaxSense is an information guide, not a qualified professional adviser. Confirm the applicable rules and obtain independent professional advice before acting.
+            </p>
           </div>
         </div>
         <span className="mt-3 inline-block rounded-full bg-card px-3 py-1.5 text-[11px] font-semibold text-muted-foreground sm:mt-0">Estimate only</span>
       </div>
 
+      {calculators.length === 0 ? (
+        <div className="premium-card border-dashed p-8 text-center sm:p-12">
+          <Calculator className="mx-auto h-9 w-9 text-primary" />
+          <h2 className="mt-4 text-xl font-semibold">Calculators are not yet published for {countryInfo?.name}</h2>
+          <p className="mx-auto mt-3 max-w-xl leading-7 text-muted-foreground">
+            This jurisdiction is available for location and consultant services, but calculation tools will remain unavailable until reviewed tax rules and calculator logic have been approved.
+          </p>
+        </div>
+      ) : (
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside>
           <p className="premium-label mb-3 px-1">Choose calculator</p>
@@ -115,6 +127,7 @@ export default function TaxCalculators() {
           </div>
         </section>
       </div>
+      )}
     </div>
   );
 }

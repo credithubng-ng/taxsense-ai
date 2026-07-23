@@ -23,8 +23,12 @@ Deno.serve(async (req) => {
     let profile = null;
     if (decision === 'approved') {
       const approvedCountry = application.country_code || countryCode;
-      if (!['NG', 'UK'].includes(approvedCountry)) {
-        return Response.json({ error: 'Assign Nigeria or United Kingdom before approving this consultant.' }, { status: 400 });
+      const jurisdictions = await base44.asServiceRole.entities.Jurisdiction.filter({
+        code: approvedCountry,
+        status: 'active'
+      });
+      if (!jurisdictions.length) {
+        return Response.json({ error: 'Assign an active jurisdiction before approving this consultant.' }, { status: 400 });
       }
       const consultantUserId = application.applicant_user_id || application.created_by_id;
       if (!consultantUserId) {

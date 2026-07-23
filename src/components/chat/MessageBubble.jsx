@@ -60,6 +60,9 @@ const FunctionDisplay = ({ toolCall }) => {
 export default function MessageBubble({ message }) {
   const isUser = message.role === 'user';
   const [answerCopied, setAnswerCopied] = useState(false);
+  const displayContent = isUser
+    ? String(message.content || '').replace(/^<!-- taxsense-context[\s\S]*?-->\s*/i, '')
+    : message.content;
 
   const copyAnswer = async () => {
     try {
@@ -87,7 +90,7 @@ export default function MessageBubble({ message }) {
               : "overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-[0_8px_28px_rgba(31,24,43,0.06)]"
           )}>
             {isUser ? (
-              <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{message.content}</p>
+              <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{displayContent}</p>
             ) : (
               <>
                 <div className="flex items-center gap-2.5 border-b border-border bg-muted/35 px-4 py-3 sm:px-5">
@@ -203,7 +206,7 @@ export default function MessageBubble({ message }) {
                   ),
                 }}
                 >
-                  {message.content}
+                  {displayContent}
                 </ReactMarkdown>
                 <div className="flex items-center justify-between gap-3 border-t border-border bg-muted/20 px-3 py-2.5 sm:px-4">
                   <p className="text-[11px] leading-4 text-muted-foreground">

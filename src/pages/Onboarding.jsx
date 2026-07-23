@@ -38,7 +38,7 @@ export default function Onboarding() {
         {/* Hero */}
         <div className="text-center mb-16">
           <h1 className="text-5xl font-bold text-slate-900 mb-4">Your AI Tax Intelligence Assistant</h1>
-          <p className="text-xl text-slate-600 mb-8">Get instant guidance on Nigerian tax laws, compliance, and optimization</p>
+          <p className="text-xl text-slate-600 mb-8">Get tax information, calculation support and compliance guidance relevant to your selected jurisdiction</p>
           <div className="flex gap-3 justify-center">
             <Button
               onClick={openAuth}
@@ -60,7 +60,7 @@ export default function Onboarding() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">AI Chat Assistant</h3>
-                <p className="text-slate-600">Ask any tax question and get instant expert guidance based on latest Nigerian tax laws</p>
+                <p className="text-slate-600">Ask a tax question and receive guidance based on the rules available for your selected jurisdiction</p>
               </div>
             </div>
           </div>
@@ -96,7 +96,7 @@ export default function Onboarding() {
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-slate-900 mb-2">Compliance Ready</h3>
-                <p className="text-slate-600">Stay updated with the latest NTA 2025 regulations and filing requirements</p>
+                <p className="text-slate-600">Review applicable tax rules, filing requirements and the effective period used</p>
               </div>
             </div>
           </div>
@@ -132,7 +132,7 @@ export default function Onboarding() {
 
         {/* Footer */}
         <div className="text-center mt-12">
-          <p className="text-slate-600 mb-6">Ready to master your Nigerian taxes?</p>
+          <p className="text-slate-600 mb-6">Ready to understand your tax position?</p>
           <Button
             onClick={openAuth}
             size="lg"
@@ -142,7 +142,7 @@ export default function Onboarding() {
             <ArrowRight className="w-4 h-4" />
           </Button>
           <p className="text-sm text-slate-500 mt-6">
-            No credit card required. Join thousands of Nigerian professionals using TaxSense.
+            No credit card required. Create an account to save your TaxSense conversations.
           </p>
         </div>
       </div>

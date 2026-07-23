@@ -5,9 +5,10 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertCircle, MessageSquare, Calendar, User, Users, CheckCircle, XCircle, MapPin, ShieldCheck } from 'lucide-react';
+import { AlertCircle, MessageSquare, Calendar, User, Users, CheckCircle, XCircle, MapPin, ShieldCheck, Globe2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { COUNTRIES } from '@/hooks/useCountry';
+import { useCountry } from '@/hooks/useCountry';
+import JurisdictionAdmin from '@/components/admin/JurisdictionAdmin';
 
 export default function AdminDashboard() {
   const [user, setUser] = useState(null);
@@ -18,6 +19,8 @@ export default function AdminDashboard() {
   const [consultantCountries, setConsultantCountries] = useState({});
   const [profileNotes, setProfileNotes] = useState({});
   const [rightsResponses, setRightsResponses] = useState({});
+  const [, , jurisdictions] = useCountry();
+  const jurisdictionByCode = Object.fromEntries(jurisdictions.map(item => [item.code, item]));
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -209,6 +212,15 @@ export default function AdminDashboard() {
           )}
         </button>
         <button
+          onClick={() => setActiveTab('jurisdictions')}
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === 'jurisdictions' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Globe2 className="w-4 h-4" />
+          Jurisdictions
+        </button>
+        <button
           onClick={() => setActiveTab('privacy')}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
             activeTab === 'privacy' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -250,7 +262,7 @@ export default function AdminDashboard() {
                     {c.certifications && <p className="text-sm text-slate-600"><strong>Certs:</strong> {c.certifications}</p>}
                     {c.years_experience > 0 && <p className="text-sm text-slate-600"><strong>Experience:</strong> {c.years_experience} years</p>}
                     {c.country_code ? (
-                      <p className="text-sm text-slate-600"><strong>Country zone:</strong> {COUNTRIES[c.country_code]?.name || c.country_code}</p>
+                      <p className="text-sm text-slate-600"><strong>Country zone:</strong> {jurisdictionByCode[c.country_code]?.name || c.country_code}</p>
                     ) : (
                       <label className="block max-w-sm text-sm font-medium text-slate-700">
                         Country zone required before approval
@@ -260,7 +272,7 @@ export default function AdminDashboard() {
                           className="mt-2 block w-full border-2 border-slate-600 bg-white p-2"
                         >
                           <option value="">Choose a country</option>
-                          {Object.values(COUNTRIES).map(country => (
+                          {jurisdictions.map(country => (
                             <option key={country.code} value={country.code}>{country.flag} {country.name}</option>
                           ))}
                         </select>
@@ -318,7 +330,7 @@ export default function AdminDashboard() {
                     <h3 className="text-lg font-semibold">{profile.full_name}</h3>
                     <Badge className={profile.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>{profile.status}</Badge>
                   </div>
-                  <p className="mt-2 text-sm text-slate-600">{profile.location} · {COUNTRIES[profile.country_code]?.name || 'Country not assigned'} · {profile.certifications || 'No certifications listed'}</p>
+                  <p className="mt-2 text-sm text-slate-600">{profile.location} · {jurisdictionByCode[profile.country_code]?.name || 'Country not assigned'} · {profile.certifications || 'No certifications listed'}</p>
                   <p className="mt-3 text-sm leading-6 text-slate-600">{profile.bio}</p>
                 </div>
                 <div>
@@ -330,7 +342,7 @@ export default function AdminDashboard() {
                       className="mt-2 block w-full border-2 border-slate-600 bg-white p-2"
                     >
                       <option value="">Choose a country</option>
-                      {Object.values(COUNTRIES).map(country => (
+                      {jurisdictions.map(country => (
                         <option key={country.code} value={country.code}>{country.flag} {country.name}</option>
                       ))}
                     </select>
@@ -407,6 +419,8 @@ export default function AdminDashboard() {
           ))}
         </div>
       )}
+
+      {activeTab === 'jurisdictions' && <JurisdictionAdmin />}
 
       {activeTab === 'conversations' && isLoading && (
         <div className="text-center py-12">
